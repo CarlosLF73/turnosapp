@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TURNOSAPP</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230f1117%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%234f7cff%22%20stroke-width%3D%223%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234f7cff%22%3ET%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d12; --surface:#14141b; --surface2:#1a1a24; --surface3:#20202d;
+  --border:#252535; --border2:#30304a;
+  --text:#eaeaf5; --text2:#7878a0; --text3:#44445a;
+  --accent:#4f7cff; --accent2:#3a63e8;
+  --green:#2dca7e; --red:#ff4d6a; --yellow:#ffcc4d; --orange:#ff8c42;
+  --purple:#9b6dff; --teal:#26c9b0; --pink:#ff6eb4;
+  --col-JEF:#4f7cff; --col-EXP:#9b6dff; --col-CL6:#2dca7e; --col-CA3:#ff8c42;
+  --col-EXT:#26c9b0; --col-CTOT:#ff6eb4;
+  --col-HM:#ff4d6a; --col-LD:#ffcc4d; --col-LH:#ffb347;
+  --col-VAC:#3ecf60; --col-PER:#ffd166; --col-BJ:#ff3333; --col-LIBRE:#1a1a24;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow:hidden}
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:12px;padding:0 18px;
+  background:var(--surface);border-bottom:1px solid var(--border);z-index:100}
+.logo{font-size:17px;font-weight:800;letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:2px;margin-left:20px}
+.nav-tab{padding:5px 13px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .15s;color:var(--text2);border:none;background:none;letter-spacing:.3px}
+.nav-tab:hover{background:var(--surface2);color:var(--text)}
+.nav-tab.active{background:var(--accent);color:#fff}
+.spacer{flex:1}
+.badge{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);
+  border:1px solid var(--border2);border-radius:5px;padding:3px 9px}
+
+/* LAYOUT */
+.main{display:flex;overflow:hidden}
+.sidebar{width:188px;min-width:188px;background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* SIDEBAR */
+.sb-section{padding:10px 12px 3px;font-size:9px;font-weight:700;
+  letter-spacing:1.8px;color:var(--text3);text-transform:uppercase}
+.w-item{display:flex;align-items:center;gap:7px;padding:7px 12px;
+  cursor:pointer;border-left:3px solid transparent;transition:all .1s}
+.w-item:hover{background:var(--surface2)}
+.w-item.active{background:var(--surface2);border-left-color:var(--accent)}
+.w-avatar{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;
+  justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;font-family:'DM Mono',monospace}
+.w-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-meta{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;display:flex;gap:4px;align-items:center}
+.ctag{font-size:8px;border-radius:3px;padding:1px 4px;font-weight:700}
+.ctag-40{background:#4f7cff22;color:#4f7cff}
+.ctag-20{background:#ff8c4222;color:#ff8c42}
+.ctag-fdi{background:#ff8c4222;color:#ff8c42}
+
+/* VIEWS */
+.view{display:none;flex-direction:column;height:100%;overflow:hidden}
+#view-export{overflow:hidden}
+#view-export .export-wrap{flex:1;overflow-y:auto;min-height:0}
+.view.active{display:flex}
+.view-header{display:flex;align-items:center;gap:10px;padding:10px 18px;
+  border-bottom:1px solid var(--border);flex-shrink:0;min-height:48px}
+.view-title{font-size:15px;font-weight:700}
+
+/* BUTTONS */
+.btn{padding:5px 12px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--text);
+  transition:all .15s;font-family:'Syne',sans-serif}
+.btn:hover{background:var(--surface3)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent:hover{background:var(--accent2)}
+.btn-green{background:#2dca7e22;border-color:#2dca7e44;color:var(--green)}
+.btn-red{background:#ff4d6a22;border-color:#ff4d6a44;color:var(--red)}
+
+/* ═══ VISTA EQUIPO ═══════════════════════════════════════ */
+.team-wrap{flex:1;overflow:auto}
+.team-table{border-collapse:collapse;min-width:100%}
+.team-table th,.team-table td{border:1px solid var(--border);padding:0}
+.th-corner{background:var(--surface);position:sticky;left:0;top:0;z-index:20;
+  padding:8px 10px;font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;
+  border-right:2px solid var(--border2) !important}
+.th-day{background:var(--surface);position:sticky;top:0;z-index:10;
+  padding:6px 8px;text-align:center;min-width:108px}
+.th-day-name{font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--text2)}
+.th-day-num{font-size:18px;font-weight:800;line-height:1.1}
+.th-day.today .th-day-num{color:var(--accent)}
+.th-day.weekend{background:var(--surface2)}
+.th-day.fest{background:#1a1420}
+.th-day .fest-label{font-size:8px;color:#ff6eb4;font-weight:700}
+.td-worker{background:var(--surface);position:sticky;left:0;z-index:5;
+  padding:5px 8px;border-right:2px solid var(--border2) !important;min-width:88px;
+  display:flex;align-items:center;gap:5px}
+.day-cell{padding:4px;min-height:56px;cursor:pointer;transition:filter .1s}
+.day-cell:hover{filter:brightness(1.2)}
+.dc-inner{border-radius:5px;padding:5px 6px;height:100%;min-height:48px}
+.dc-ocup{font-size:8px;font-weight:700;letter-spacing:.4px;opacity:.8;text-transform:uppercase}
+.dc-turno{font-size:11px;font-weight:800;margin:1px 0}
+.dc-h{font-family:'DM Mono',monospace;font-size:9px;opacity:.8}
+.dc-libre{opacity:.2}
+.legend{display:flex;gap:5px;flex-wrap:wrap;padding:7px 12px;
+  border-top:1px solid var(--border);flex-shrink:0}
+.leg{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--text2)}
+.leg-dot{width:7px;height:7px;border-radius:2px}
+
+/* ═══ VISTA TRABAJADOR ══════════════════════════════════ */
+.worker-layout{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0}
+
+/* Semana tipo */
+.section-block{border-bottom:1px solid var(--border);padding:16px 20px}
+.section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;
+  color:var(--text3);text-transform:uppercase;margin-bottom:12px}
+.contract-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.contract-label{font-size:12px;font-weight:700;color:var(--text2)}
+.seg-ctrl{display:flex;border:1px solid var(--border2);border-radius:6px;overflow:hidden}
+.seg-opt{padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;
+  transition:all .15s;color:var(--text2);background:none;border:none;font-family:'Syne',sans-serif}
+.seg-opt.on{background:var(--accent);color:#fff}
+
+.week-type-grid{display:grid;grid-template-columns:80px repeat(7,1fr);gap:3px;font-size:11px}
+.wtg-header{text-align:center;font-size:9px;font-weight:700;letter-spacing:.5px;
+  color:var(--text3);padding:4px 0}
+.wtg-label{font-size:10px;font-weight:700;color:var(--text2);display:flex;align-items:center}
+.wtg-cell{background:var(--surface2);border-radius:4px;padding:3px}
+.wtg-select{background:transparent;border:none;color:var(--text);font-size:10px;
+  font-family:'Syne',sans-serif;width:100%;outline:none;cursor:pointer;font-weight:600}
+.wtg-input{background:transparent;border:none;color:var(--text);font-size:10px;
+  font-family:'DM Mono',monospace;width:100%;outline:none;padding:1px 0}
+.wtg-input::placeholder{color:var(--text3)}
+
+/* Bolsas */
+.bolsas-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bolsa-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.bc-title{font-size:9px;font-weight:700;letter-spacing:1px;color:var(--text3);
+  text-transform:uppercase;margin-bottom:8px}
+.bc-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.bc-label{font-size:10px;color:var(--text2)}
+.bc-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:500}
+.bc-val.g{color:var(--green)} .bc-val.w{color:var(--yellow)} .bc-val.r{color:var(--red)}
+.bc-bar{height:3px;background:var(--border);border-radius:2px;margin-top:7px;overflow:hidden}
+.bc-fill{height:100%;border-radius:2px;transition:width .4s}
+.bc-edit{font-size:9px;color:var(--accent);cursor:pointer;margin-left:4px}
+
+/* Calendario planning */
+.cal-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.range-info{font-size:11px;color:var(--accent);font-family:'DM Mono',monospace;
+  background:var(--accent)11;border:1px solid var(--accent)33;border-radius:5px;
+  padding:4px 10px;min-width:180px;text-align:center}
+.apply-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.quick-btns{display:flex;gap:4px;flex-wrap:wrap}
+.qbtn{padding:4px 10px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--text2);
+  transition:all .12s;font-family:'Syne',sans-serif}
+.qbtn:hover{border-color:var(--accent);color:var(--text)}
+
+.months-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px}
+.month-cal{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.month-header{padding:8px 12px;background:var(--surface2);font-size:11px;font-weight:700;
+  letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.mcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;padding:4px}
+.mcal-dh{text-align:center;font-size:8px;font-weight:700;color:var(--text3);padding:3px 0}
+.mcal-day{border-radius:3px;padding:2px;min-height:32px;cursor:pointer;user-select:none;position:relative;overflow:hidden;
+  transition:all .1s;position:relative;text-align:center}
+.mcal-day:hover{filter:brightness(1.3)}
+.mcal-day.empty{cursor:default;background:transparent !important}
+.mcal-day.in-range{outline:2px solid var(--accent)!important;outline-offset:-1px}
+.mcal-day.range-start{outline:2px solid var(--green)!important;outline-offset:-1px}
+.mcal-day.sel-day{outline:2px solid #ffd166!important;outline-offset:-1px;background:rgba(255,209,102,.15)!important}
+.mcal-day.range-end{outline:2px solid var(--orange)!important;outline-offset:-1px}
+.mcal-day.today-d{box-shadow:0 0 0 1px var(--accent)}
+.mcd-num{font-size:9px;font-weight:700;color:var(--text2)}
+.mcd-ocup{font-size:7px;font-weight:700;border-radius:2px;padding:0 2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcd-bars{position:absolute;bottom:0;left:0;right:0;height:3px;display:flex;border-radius:0 0 3px 3px;overflow:hidden}
+.mcd-alta{position:absolute;top:0;left:0;right:0;bottom:0;border:1.5px dashed #0ea5e9;border-radius:4px;pointer-events:none;opacity:.6}
+.mcd-bar-hm{background:#ff4d6a;flex:1}
+.mcd-bar-lh{background:#ffcc4d;flex:1}
+.mcd-bar-fac{background:linear-gradient(90deg,#ffd166,#ffaa00);flex:1}
+.mcd-fac-dot{position:absolute;top:2px;left:2px;font-size:7px;line-height:1;opacity:.85}
+.mcd-tip{position:absolute;top:2px;right:2px;font-size:6px;font-weight:700;line-height:1.2;text-align:right}
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ═══ VISTA EXPORTAR ════════════════════════════════════ */
+.export-wrap{flex:1;overflow-y:auto;padding:20px;min-height:0}
+.export-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.export-preview{background:white;color:#111;border-radius:10px;padding:28px;max-width:820px;margin:0 auto}
+.ep-header{text-align:center;margin-bottom:18px;border-bottom:2px solid #111;padding-bottom:14px}
+.ep-title{font-size:24px;font-weight:800;color:#111;letter-spacing:-0.5px}
+.ep-sub{font-size:12px;color:#555;margin-top:4px}
+.ep-months{display:flex;flex-direction:column;gap:20px}
+.ep-month-title{font-size:13px;font-weight:800;color:#333;text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #ddd}
+.ep-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.ep-dh{text-align:center;font-size:9px;font-weight:700;color:#555;
+  padding:4px;background:#f5f5f5;border-radius:3px}
+.ep-day{border:1px solid #e0e0e0;border-radius:3px;padding:4px;min-height:58px;font-size:9px}
+.ep-day.empty{background:#fafafa;border-color:#eee}
+.ep-day.fest-p{background:#fff8f0;border-color:#ffd166}
+.ep-day.we-p{background:#f8f8ff}
+.ep-dn{font-weight:800;font-size:11px;color:#222}
+.ep-ocup{font-size:8px;font-weight:700;border-radius:2px;padding:1px 4px;
+  display:inline-block;margin-top:2px}
+.ep-h{font-size:8px;color:#555;margin-top:1px;font-family:monospace}
+
+/* ═══ MODAL ════════════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;
+  width:460px;max-width:95vw;max-height:90vh;overflow-y:auto;
+  animation:mIn .14s ease}
+@keyframes mIn{from{transform:scale(.96) translateY(8px);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;
+  background:var(--surface);z-index:5}
+.modal-title{font-size:14px;font-weight:700}
+.modal-sub{font-size:11px;color:var(--accent);font-family:'DM Mono',monospace;margin-top:2px}
+.modal-x{background:none;border:none;color:var(--text2);cursor:pointer;font-size:17px;padding:2px 6px}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.modal-ftr{padding:12px 18px;border-top:1px solid var(--border);
+  display:flex;gap:8px;justify-content:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field-label{font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--text2);text-transform:uppercase}
+.field-select,.field-input{background:var(--surface2);border:1px solid var(--border2);
+  border-radius:6px;color:var(--text);padding:7px 10px;font-size:12px;
+  font-family:'Syne',sans-serif;width:100%;outline:none;transition:border-color .15s}
+.field-select:focus,.field-input:focus{border-color:var(--accent)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.marks-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mk-fac{border-color:#ffd166!important;color:#ffd166!important}
+.mk{padding:6px 0;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--text2);
+  text-align:center;transition:all .12s}
+.mk.on{border-color:var(--accent);background:rgba(79,124,255,.15);color:var(--accent)}
+.mk-fac-btn{padding:8px 0;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;
+  border:2px dashed #554400;background:var(--surface2);color:#887700;
+  text-align:center;transition:all .15s;grid-column:span 4;margin-top:4px;letter-spacing:.5px}
+.mk-fac-btn:hover{border-color:#aa8800;color:#aa8800}
+.mk-fac-btn.on{border:2px solid #ffd166;background:rgba(255,209,102,.18);
+  color:#ffd166;box-shadow:0 0 12px rgba(255,209,102,.25);animation:facPulse .6s ease}
+@keyframes facPulse{0%{box-shadow:0 0 0 rgba(255,209,102,.4)}50%{box-shadow:0 0 16px rgba(255,209,102,.5)}100%{box-shadow:0 0 12px rgba(255,209,102,.25)}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+/* Ficha trabajador */
+.ficha-modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;
+  width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;animation:mIn .14s ease}
+.ficha-section{padding:14px 18px;border-bottom:1px solid var(--border)}
+.ficha-section-title{font-size:9px;font-weight:700;letter-spacing:1.5px;
+  color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.ficha-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ficha-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ficha-full{grid-column:span 2}
+.color-picker-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.color-dot{width:24px;height:24px;border-radius:5px;cursor:pointer;border:2px solid transparent;
+  transition:all .15s;flex-shrink:0}
+.color-dot.sel{border-color:#fff;transform:scale(1.2)}
+.w-item-baja{opacity:.4;font-style:italic}
+.sb-add-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;cursor:pointer;
+  color:var(--accent);font-size:11px;font-weight:700;transition:all .1s;border-top:1px solid var(--border)}
+.sb-add-btn:hover{background:var(--surface2)}
+.sb-baja-section{padding:6px 12px 3px;font-size:9px;font-weight:700;
+  letter-spacing:1.8px;color:var(--red)44;text-transform:uppercase;
+  cursor:pointer;display:flex;align-items:center;gap:6px}
+.sb-baja-section:hover{color:var(--red)88}
+#view-factura{overflow:hidden}
+#view-factura>div:last-child{flex:1;overflow-y:auto;min-height:0}
+.fac-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.fac-table th{background:var(--surface2);padding:8px 10px;text-align:left;
+  font-size:9px;font-weight:700;letter-spacing:1px;color:var(--text2);
+  border-bottom:2px solid var(--border2);position:sticky;top:0;z-index:2;
+  white-space:nowrap;overflow:hidden}
+.fac-table td{padding:6px 8px;border-bottom:1px solid var(--border);
+  vertical-align:middle;overflow:hidden}
+.fac-table tr:hover td{background:var(--surface2)}
+.fac-table .col-fecha{width:72px}
+.fac-table .col-worker{width:110px}
+.fac-table .col-ocup{width:60px}
+.fac-table .col-turno{width:50px}
+.fac-table .col-horario{width:90px}
+.fac-table .col-concepto{width:140px}
+.fac-table .col-rf{width:110px}
+.fac-table .col-mot{width:95px}
+.fac-table .col-prod{width:42px}
+.fac-table .col-lc{width:32px}
+.fac-table .col-dingo{width:62px;text-align:center}
+.fac-group{background:linear-gradient(90deg,var(--accent)22,transparent);
+  padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:1.5px;
+  color:var(--accent);text-transform:uppercase;border-left:3px solid var(--accent);
+  margin:16px 0 0;border-radius:4px 0 0 0}
+.fac-badge{display:inline-block;font-size:8px;font-weight:700;border-radius:3px;
+  height:18px;line-height:18px;padding:0 5px;margin:0 1px;cursor:pointer;
+  transition:background .15s;user-select:none;white-space:nowrap;
+  border:1px solid transparent;box-sizing:border-box;vertical-align:middle}
+.fac-badge:hover{filter:brightness(1.3)}
+.fac-badge.rf-on{border-color:currentColor!important;font-weight:900}
+.fac-rf-cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fac-concepto-cell{white-space:nowrap;overflow:hidden}
+.dingo-btn{display:flex;align-items:center;justify-content:center;cursor:pointer;
+  width:36px;height:22px;border-radius:4px;border:1.5px solid #333355;
+  background:transparent;transition:all .2s;margin:auto;font-size:9px;font-weight:800;
+  letter-spacing:.5px;color:#444466;user-select:none}
+.dingo-btn:hover{border-color:#5566ff;color:#7788ff}
+.dingo-btn.on{border-color:#2dca7e;background:#2dca7e22;color:#2dca7e;
+  box-shadow:0 0 6px rgba(45,202,126,.2)}
+.fac-total{background:var(--surface2);border-top:2px solid var(--border2);
+  padding:10px 14px;font-size:11px;font-weight:700;display:flex;gap:16px;
+  border-radius:0 0 6px 6px;flex-wrap:wrap;align-items:center;margin-top:0}
+.fac-total span{color:var(--text2);font-weight:400}
+.fac-total b{color:var(--yellow)}
+.fac-empty{padding:40px;text-align:center;color:var(--text3);font-size:14px}
+.fac-select{background:transparent;border:none;color:var(--text);font-size:11px;
+  font-family:'Syne',sans-serif;cursor:pointer;width:100%;outline:none;
+  border-radius:4px;padding:2px 4px;transition:background .15s}
+.fac-select:hover{background:var(--surface3)}
+.fac-select:focus{background:var(--surface3);outline:1px solid var(--accent)}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* PRINT */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body, html { height: auto !important; overflow: visible !important; }
+  body * { visibility: hidden !important; }
+  #printArea, #printArea * { visibility: visible !important; }
+  #printArea {
+    position: absolute !important;
+    top: 0 !important; left: 0 !important;
+    width: 100% !important;
+    background: white !important;
+    padding: 0 !important;
+  }
+  .export-wrap { overflow: visible !important; height: auto !important; }
+  .export-preview { box-shadow: none !important; border-radius: 0 !important;
+    padding: 8px !important; max-width: 100% !important; }
+  .pt { page-break-inside: auto; }
+  .pt tr { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="loginOverlay" style="position:fixed;inset:0;background:#0d0d12;z-index:9999;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-1px">TURNOS<span style="color:#4f7cff">APP</span></div>
+  <div style="background:#14141b;border:1px solid #252535;border-radius:12px;
+    padding:28px 32px;width:340px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:13px;font-weight:700;color:#8888a8;text-align:center;margin-bottom:4px">Acceder</div>
+    <input id="loginEmail" type="email" placeholder="Email"
+      style="background:#1a1a24;border:1px solid #252535;border-radius:6px;
+        color:#eaeaf5;padding:9px 12px;font-size:13px;outline:none;font-family:'Syne',sans-serif"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <input id="loginPass" type="password" placeholder="Contraseña"
+      style="background:#1a1a24;border:1px solid #252535;border-radius:6px;
+        color:#eaeaf5;padding:9px 12px;font-size:13px;outline:none;font-family:'Syne',sans-serif"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()"
+      style="background:#4f7cff;border:none;border-radius:6px;color:#fff;
+        padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif">
+      Entrar
+    </button>
+    <div id="loginError" style="color:#ff4d6a;font-size:11px;text-align:center;display:none"></div>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+<div class="topbar">
+  <div class="logo">TURNOS<span>APP</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="nav('team',this)">Equipo</button>
+    <button class="nav-tab" onclick="nav('worker',this)">Trabajador</button>
+    <button class="nav-tab" onclick="nav('export',this)">Exportar</button>
+    <button class="nav-tab" onclick="nav('factura',this)" style="color:#ffd166">Facturación</button>
+  </div>
+  <div class="spacer"></div>
+  <div style="display:flex;gap:2px">
+    <div id="yr2026" class="badge" onclick="setYear(2026)" style="cursor:pointer;background:var(--accent);color:#fff">2026</div>
+    <div id="yr2027" class="badge" onclick="setYear(2027)" style="cursor:pointer">2027</div>
+  </div>
+  <div id="syncIndicator" style="font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;color:var(--text3);transition:color 1s,background 1s">✓ Guardado</div>
+
+  <button id="logoutBtn" class="btn" onclick="doLogout()" style="font-size:10px;padding:4px 8px;color:var(--text2)">Salir</button>
+</div>
+<div class="main">
+  <div class="sidebar">
+    <div class="sb-section">Equipo</div>
+    <div id="wList"></div>
+    <div class="sb-add-btn" onclick="abrirFichaNew()">
+      <span style="font-size:16px;line-height:1">＋</span> Nuevo trabajador
+    </div>
+    <div class="sb-baja-section" id="sbBajaToggle" onclick="toggleBajas()" style="display:none">
+      ▸ BAJAS (<span id="sbBajaCount">0</span>)
+    </div>
+    <div id="wListBajas" style="display:none"></div>
+  </div>
+  <div class="content">
+
+    <!-- ═══ VISTA EQUIPO ═══════════════════════════════ -->
+    <div class="view active" id="view-team">
+      <div class="view-header">
+        <div class="view-title">Vista Semanal</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-left:auto">
+          <button class="btn" onclick="changeWeek(-1)">←</button>
+          <span id="weekLabel" style="font-family:'DM Mono',monospace;font-size:12px;
+            color:var(--text2);min-width:170px;text-align:center"></span>
+          <button class="btn" onclick="changeWeek(1)">→</button>
+          <button class="btn btn-accent" onclick="goToday()">Hoy</button>
+        </div>
+      </div>
+      <div class="team-wrap"><table class="team-table" id="teamTable"></table></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <!-- ═══ VISTA TRABAJADOR ════════════════════════════ -->
+    <div class="view" id="view-worker">
+      <div class="view-header">
+        <div id="wDetailTitle" class="view-title">—</div>
+        <div id="wDetailMeta" style="margin-left:12px;font-size:11px;color:var(--text2)"></div>
+      </div>
+      <div class="worker-layout" id="workerLayout"></div>
+    </div>
+
+    <!-- ═══ VISTA EXPORTAR ══════════════════════════════ -->
+    <div class="view" id="view-export">
+      <div class="view-header">
+        <div class="view-title">Exportar Planning</div>
+        <div style="display:flex;gap:4px;margin-left:20px">
+          <button class="btn" id="expTab-individual" onclick="switchExpTab('individual')" style="background:var(--accent);color:#fff;border-color:var(--accent)">👤 Individual</button>
+          <button class="btn" id="expTab-team" onclick="switchExpTab('team')">👥 Vista Equipo</button>
+        </div>
+      </div>
+      <div class="export-wrap">
+        <!-- CONTROLES INDIVIDUAL -->
+        <div class="export-controls" id="expCtrl-individual">
+          <select class="field-select" style="width:220px" id="expW" onchange="renderExport()"></select>
+          <select class="field-select" style="width:150px" id="expM" onchange="renderExport()"></select>
+          <button class="btn btn-accent" onclick="smartPrint()">🖨 Imprimir / PDF</button>
+        </div>
+        <!-- CONTROLES EQUIPO -->
+        <div class="export-controls" id="expCtrl-team" style="display:none">
+          <select class="field-select" style="width:150px" id="expTeamM" onchange="renderTeamExport()"></select>
+          <select class="field-select" style="width:160px" id="expTeamW" onchange="renderTeamExport()">
+            <option value="0">Semana 1</option>
+          </select>
+          <button class="btn btn-accent" onclick="smartPrint()">🖨 Imprimir / PDF</button>
+          <button class="btn" onclick="exportJPG()"
+            style="background:#1a2a1a;border-color:#2d5a2d;color:#4ade80">
+            🖼 Guardar JPG
+          </button>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--text2);margin-bottom:12px">
+          💡 Para exportar a PDF: click en "Imprimir / PDF" → en el diálogo de impresión elige <b style="color:var(--text)">Guardar como PDF</b> como destino → Guardar.
+        </div>
+        <div id="printArea"><div class="export-preview" id="exportPreview"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ VISTA FACTURACIÓN ══════════════════════════════ -->
+    <div class="view" id="view-factura">
+      <div class="view-header">
+        <div class="view-title" style="color:#ffd166">&#x1F4B6; Facturación</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
+          <select class="field-select" id="facWorker" style="width:170px" onchange="renderFactura()">
+            <option value="">Todos los trabajadores</option>
+          </select>
+          <select class="field-select" id="facProd" style="width:130px" onchange="renderFactura()">
+            <option value="">Todas las producciones</option>
+            <option value="L6">L6 — La Sexta</option>
+            <option value="A3">A3 — Antena 3</option>
+          </select>
+          <select class="field-select" id="facDingo" style="width:140px" onchange="renderFactura()">
+            <option value="">Todas las líneas</option>
+            <option value="con_rf">Con conceptos RF</option>
+            <option value="dingo_ok">✓ Dingo OK</option>
+            <option value="dingo_pte">⏳ Dingo pendiente</option>
+            <option value="sin_rf">Sin conceptos RF</option>
+          </select>
+          <input class="field-select" type="date" id="facFrom" style="width:140px;font-family:'DM Mono',monospace" onchange="renderFactura()">
+          <input class="field-select" type="date" id="facTo" style="width:140px;font-family:'DM Mono',monospace" onchange="renderFactura()">
+          <button class="btn" onclick="clearFacturaFilter()">Limpiar</button>
+          <button class="btn btn-accent" onclick="exportFacturaPDF()">&#x1F5A8; PDF</button>
+          <button class="btn" style="background:#1d6a35;border-color:#2d8a45;color:#4ade80" onclick="exportFacturaCSV()">&#x1F4CA; CSV</button>
+        </div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:20px;min-height:0" id="facturaWrap">
+        <div id="facturaContent"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL EDICIÓN DÍA -->
+<!-- MODAL FICHA TRABAJADOR -->
+<div class="overlay" id="fichaOverlay" onclick="if(event.target===this)closeFicha()">
+<div class="ficha-modal">
+  <div class="modal-hdr">
+    <div>
+      <div class="modal-title" id="fichaTitle">Nuevo trabajador</div>
+      <div class="modal-sub" id="fichaSubtitle"></div>
+    </div>
+    <button class="modal-x" onclick="closeFicha()">✕</button>
+  </div>
+  <div class="ficha-section">
+    <div class="ficha-section-title">Identificación</div>
+    <div class="ficha-grid">
+      <div class="field ficha-full">
+        <div class="field-label">Nombre completo</div>
+        <input class="field-input" id="fNombre" placeholder="Nombre Apellido Apellido">
+      </div>
+      <div class="field">
+        <div class="field-label">Código (3 letras)</div>
+        <input class="field-input" id="fCodigo" placeholder="EJM" maxlength="4"
+          style="font-family:'DM Mono',monospace;text-transform:uppercase"
+          oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="field">
+        <div class="field-label">DNI / NIF</div>
+        <input class="field-input" id="fDNI" placeholder="12345678A"
+          style="font-family:'DM Mono',monospace">
+      </div>
+    </div>
+  </div>
+  <div class="ficha-section">
+    <div class="ficha-section-title">Contacto</div>
+    <div class="ficha-grid">
+      <div class="field">
+        <div class="field-label">Email</div>
+        <input class="field-input" id="fEmail" type="email" placeholder="nombre@ejemplo.com">
+      </div>
+      <div class="field">
+        <div class="field-label">Dirección</div>
+        <input class="field-input" id="fDir" placeholder="Calle, número, ciudad">
+      </div>
+      <div class="field">
+        <div class="field-label">Teléfono trabajo</div>
+        <input class="field-input" id="fTelTrab" type="tel" placeholder="+34 600 000 000"
+          style="font-family:'DM Mono',monospace">
+      </div>
+      <div class="field">
+        <div class="field-label">Teléfono particular</div>
+        <input class="field-input" id="fTelPart" type="tel" placeholder="+34 600 000 000"
+          style="font-family:'DM Mono',monospace">
+      </div>
+    </div>
+  </div>
+  <div class="ficha-section">
+    <div class="ficha-section-title">Datos laborales</div>
+    <div class="ficha-grid">
+      <div class="field">
+        <div class="field-label">Nº Seguridad Social</div>
+        <input class="field-input" id="fSS" placeholder="28/12345678/00"
+          style="font-family:'DM Mono',monospace">
+      </div>
+      <div class="field">
+        <div class="field-label">Categoría profesional</div>
+        <input class="field-input" id="fCateg" placeholder="Técnico, Coordinador...">
+      </div>
+      <div class="field">
+        <div class="field-label">Fecha de alta</div>
+        <input class="field-input" id="fAlta" type="date">
+      </div>
+      <div class="field">
+        <div class="field-label">Tipo contrato</div>
+        <select class="field-select" id="fContrato">
+          <option value="40H">40H</option>
+          <option value="20H">20H</option>
+          <option value="FDI">FDI</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="ficha-section">
+    <div class="ficha-section-title">Color identificativo</div>
+    <div class="color-picker-wrap" id="fichaColorPicker"></div>
+    <input type="hidden" id="fColor" value="#4f7cff">
+  </div>
+  <div class="ficha-section" id="fichaEstadoSection" style="display:none">
+    <div class="ficha-section-title">Estado</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div id="fichaEstadoBadge" style="font-size:12px;font-weight:700"></div>
+      <button class="btn btn-red" id="fichaBajaBtn" onclick="darDeBaja()" style="font-size:11px">
+        Dar de baja definitiva
+      </button>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-top:6px">
+      La baja es definitiva. El trabajador desaparecerá de todas las vistas pero sus datos se conservan.
+    </div>
+  </div>
+  <div style="padding:14px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeFicha()">Cancelar</button>
+    <button class="btn btn-accent" onclick="guardarFicha()">Guardar</button>
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="overlay"
+ onclick="if(event.target===this)closeModal()">
+<div class="modal">
+  <div class="modal-hdr">
+    <div>
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-sub" id="mSub"></div>
+    </div>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-body">
+    <div id="mWeekTypeNote" style="display:none;background:rgba(79,124,255,.12);
+      border:1px solid rgba(79,124,255,.3);border-radius:6px;padding:7px 10px;
+      font-size:10px;color:#8899ff;margin-bottom:4px">
+      📋 Mostrando valores de semana tipo. Guarda para fijar cambios en este día.
+    </div>
+    <div class="field">
+      <div class="field-label">Ocupación</div>
+      <select class="field-select" id="mOcup">
+        <option value="">— semana tipo —</option>
+        <optgroup label="Trabajo">
+          <option value="JEF">JEF — Jefe de Explotación</option>
+          <option value="EXP">EXP — Explotación</option>
+          <option value="CL6">CL6 — Coord. La Sexta</option>
+          <option value="CA3">CA3 — Coord. Antena 3</option>
+          <option value="ECL6">ECL6 — Explo + Coord. L6</option>
+          <option value="ECA3">ECA3 — Explo + Coord. A3</option>
+          <option value="CTOT">CTOT — Coord. Total</option>
+          <option value="ECTOT">ECTOT — Explo + Coord. Total</option>
+        </optgroup>
+        <optgroup label="Ausencias">
+          <option value="VAC">VAC — Vacaciones</option>
+          <option value="LD">LD — Libre Disposición</option>
+          <option value="LH">LH — Libre por Horas</option>
+          <option value="PER">PER — Permiso</option>
+          <option value="HM">HM — Médico</option>
+          <option value="BJ">BJ — Baja</option>
+        </optgroup>
+        <optgroup label="FDI">
+          <option value="ALTA">ALTA — Alta SS sin trabajar</option>
+        </optgroup>
+        <optgroup label="Otros">
+          <option value="NT">N.T. — No trabaja</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Contrato este día</div>
+        <select class="field-select" id="mContract">
+          <option value="">— según trabajador —</option>
+          <option value="40H">40H</option>
+          <option value="20H">20H</option>
+          <option value="FDI">FDI</option>
+        </select>
+      </div>
+      <div class="field"><div class="field-label">L / C</div>
+        <select class="field-select" id="mLC">
+          <option value="">—</option>
+          <option value="L">L — Librar</option>
+          <option value="C">C — Cobrar</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Turno</div>
+        <select class="field-select" id="mTurno">
+          <option value="">— semana tipo —</option>
+          <option value="M">M — Mañana</option>
+          <option value="T">T — Tarde</option>
+          <option value="MTT">MTT — Mañana Teletrabajo</option>
+          <option value="TT">TT — Tarde Teletrabajo</option>
+          <option value="10H SAT">10H SAT</option>
+          <option value="10H DOM">10H DOM</option>
+          <option value="SP">SP — Especial</option>
+        </select>
+      </div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Entrada</div>
+        <input class="field-input" type="time" id="mIn" step="1800"></div>
+      <div class="field"><div class="field-label">Salida</div>
+        <input class="field-input" type="time" id="mOut" step="1800"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Descanso (min)</div>
+        <input class="field-input" type="number" id="mBreak" min="0" step="30" placeholder="0"></div>
+      <div class="field"><div class="field-label">H. Extra</div>
+        <input class="field-input" type="number" id="mHex" min="0" step="0.5" placeholder="auto"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label" style="color:#ff6a6a">H. Médico (en turno)</div>
+        <input class="field-input" type="number" id="mHmed" min="0" step="0.5" placeholder="0"
+          style="border-color:#ff6a6a44">
+      </div>
+      <div class="field">
+        <div class="field-label" style="color:#ffcc4d">H. Libres usadas (en turno)</div>
+        <input class="field-input" type="number" id="mHlh" min="0" step="0.5" placeholder="0"
+          style="border-color:#ffcc4d44">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Marcas</div>
+      <div class="marks-wrap">
+        <div class="mk" id="mk-PC" onclick="toggleMk('PC')">PC</div>
+        <div class="mk" id="mk-JE" onclick="toggleMk('JE')">JE</div>
+        <div class="mk" id="mk-FT" onclick="toggleMk('FT')">FT</div>
+        <div class="mk" id="mk-TK" onclick="toggleMk('TK')">TK</div>
+        <div class="mk" id="mk-FS" onclick="toggleMk('FS')">FS</div>
+        <div class="mk" id="mk-PWE" onclick="toggleMk('PWE')">PWE</div>
+        <div class="mk" id="mk-HMT" onclick="toggleMk('HMT')" title="Herramienta">HMT</div>
+      </div>
+      <div class="mk-fac-btn" id="mk-FAC" onclick="toggleMk('FAC')" title="Marcar para facturar">
+        &#x1F4B6; &nbsp;MARCAR PARA FACTURAR
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><div class="field-label">Motivo</div>
+        <select class="field-select" id="mMot">
+          <option value="">—</option>
+          <option value="NP">NP — Nec. Producción</option>
+          <option value="ST">ST — Sustitución</option>
+          <option value="SB">SB — Sust. por Baja</option>
+        </select>
+      </div>
+      <div class="field"><div class="field-label">Producción</div>
+        <select class="field-select" id="mProd">
+          <option value="">—</option>
+          <option value="L6">L6 — La Sexta</option>
+          <option value="A3">A3 — Antena 3</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="modal-ftr">
+    <button class="btn btn-red" onclick="clearDay()">Limpiar</button>
+    <button class="btn btn-green" onclick="saveDay()">Guardar</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// SUPABASE
+// ════════════════════════════════════════════════════════
+const SUPA_URL='https://jfxaqknhqnywndjpqarr.supabase.co';
+const SUPA_KEY='sb_publishable_9_6XseEjQSa6Z6H8qClM2g_uLqE-kOm';
+let supaClient=null;
+let currentUser=null;
+let pendingChanges=false;
+
+function initSupabase(){
+  try{ supaClient=window.supabase.createClient(SUPA_URL,SUPA_KEY); }
+  catch(e){ console.error('Supabase init error:',e); }
+}
+
+function showSyncStatus(status){
+  const el=document.getElementById('syncIndicator'); if(!el) return;
+  el.style.transition='color 1.5s';
+  if(status==='saving'){
+    el.textContent='· guardando';
+    el.style.color='#ffcc4d88';
+    el.style.background='transparent';
+  } else if(status==='saved'){
+    el.textContent='✓ guardado';
+    el.style.color='var(--text3)';
+    el.style.background='transparent';
+  } else if(status==='error'){
+    el.textContent='⚠ error';
+    el.style.color='#ff4d6a';
+    el.style.background='transparent';
+  }
+}
+
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const errEl=document.getElementById('loginError');
+  errEl.style.display='none';
+  if(!email||!pass){ errEl.textContent='Introduce email y contraseña'; errEl.style.display='block'; return; }
+  if(!supaClient) initSupabase();
+  if(!supaClient){ errEl.textContent='Error de conexión'; errEl.style.display='block'; return; }
+  try{
+    const {data,error}=await supaClient.auth.signInWithPassword({email,password:pass});
+    if(error) throw error;
+    currentUser=data.user;
+    await initApp();
+  }catch(e){
+    errEl.textContent=e.message==='Invalid login credentials'?'Email o contraseña incorrectos':e.message;
+    errEl.style.display='block';
+  }
+}
+
+async function doLogout(){
+  await supaClient.auth.signOut();
+  currentUser=null;
+  const lo=document.getElementById('loginOverlay');
+  const ma=document.getElementById('mainApp');
+  const lb=document.getElementById('logoutBtn');
+  if(lo) lo.style.display='flex';
+  if(ma) ma.style.display='none';
+  if(lb) lb.style.display='none';
+}
+
+let syncTimer=null;
+function syncSave(){
+  // Debounce: espera 600ms antes de guardar para agrupar cambios rápidos
+  save(); // guardar en localStorage inmediatamente como backup
+  pendingChanges=true;
+  showSyncStatus('saving');
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){ _doSyncSave(); }, 600);
+}
+let dbCalKeys=new Set(), dbRfKeys=new Set(); // filas que esta sesión cargó/guardó en Supabase
+async function _doSyncSave(){
+  if(!supaClient||!currentUser){ pendingChanges=false; showSyncStatus('saved'); return; }
+  try{
+    await supaClient.from('workers').upsert({id:'main',data:workers});
+    await supaClient.from('bolsas').upsert({worker_id:'main',data:bolsas});
+    const calEntries=[];
+    Object.entries(calData).forEach(([wId,days])=>{
+      Object.entries(days).forEach(([ds,d])=>{
+        if(Object.keys(d).length>0) calEntries.push({worker_id:wId,ds,data:d});
+      });
+    });
+    if(calEntries.length>0) await supaClient.from('cal_data').upsert(calEntries,{onConflict:'worker_id,ds'});
+    // Borrados: días que esta sesión tenía en Supabase y ya no existen o están vacíos
+    {
+      const cur=new Set(calEntries.map(x=>x.worker_id+'|'+x.ds));
+      const keep=new Set(cur);
+      for(const k of dbCalKeys){
+        if(cur.has(k)) continue;
+        const [w,d]=k.split('|');
+        const {error}=await supaClient.from('cal_data').delete().eq('worker_id',w).eq('ds',d);
+        if(error) keep.add(k);
+      }
+      dbCalKeys=keep;
+    }
+    const rfEntries=Object.entries(rfData).flatMap(([wId,days])=>
+      Object.entries(days).map(([ds,d])=>({worker_id:wId,ds,data:d}))
+    ).filter(x=>Object.keys(x.data).length>0);
+    if(rfEntries.length>0) await supaClient.from('rf_data').upsert(rfEntries,{onConflict:'worker_id,ds'});
+    {
+      const cur=new Set(rfEntries.map(x=>x.worker_id+'|'+x.ds));
+      const keep=new Set(cur);
+      for(const k of dbRfKeys){
+        if(cur.has(k)) continue;
+        const [w,d]=k.split('|');
+        const {error}=await supaClient.from('rf_data').delete().eq('worker_id',w).eq('ds',d);
+        if(error) keep.add(k);
+      }
+      dbRfKeys=keep;
+    }
+    save();
+    pendingChanges=false;
+    showSyncStatus('saved');
+  }catch(e){
+    console.error('Sync error:',e);
+    save();
+    showSyncStatus('error');
+  }
+}
+
+// Supabase devuelve como máximo 1000 filas por consulta: se pide por páginas hasta traerlo todo
+async function fetchAllRows(table){
+  const out=[]; const PAGE=1000;
+  for(let from=0;;from+=PAGE){
+    const {data,error}=await supaClient.from(table).select('*').order('id',{ascending:true}).range(from,from+PAGE-1);
+    if(error) throw error;
+    out.push(...(data||[]));
+    if(!data||data.length<PAGE) break;
+  }
+  return out;
+}
+async function syncLoad(){
+  if(!supaClient||!currentUser){ load(); return; }
+  try{
+    const {data:wData}=await supaClient.from('workers').select('*').eq('id','main').single();
+    if(wData) workers=wData.data;
+    else workers=WORKERS_DEF.map(x=>JSON.parse(JSON.stringify(x)));
+    const {data:bData}=await supaClient.from('bolsas').select('*').eq('worker_id','main').single();
+    if(bData) bolsas=bData.data; else bolsas={};
+    const cData=await fetchAllRows('cal_data');
+    calData={};
+    dbCalKeys=new Set();
+    if(cData) cData.forEach(row=>{ if(!calData[row.worker_id]) calData[row.worker_id]={}; calData[row.worker_id][row.ds]=row.data; if(Object.keys(row.data||{}).length>0) dbCalKeys.add(row.worker_id+'|'+row.ds); });
+    const rData=await fetchAllRows('rf_data');
+    rfData={};
+    dbRfKeys=new Set();
+    if(rData) rData.forEach(row=>{ if(!rfData[row.worker_id]) rfData[row.worker_id]={}; rfData[row.worker_id][row.ds]=row.data; if(Object.keys(row.data||{}).length>0) dbRfKeys.add(row.worker_id+'|'+row.ds); });
+    workers.forEach(w=>{
+      if(!calData[w.id]) calData[w.id]={};
+      if(!bolsas[w.id]) bolsas[w.id]=w.contract==='FDI'?{vacIni:0,ldIni:0,lhIni:0}:{vacIni:168,ldIni:64,lhIni:0};
+    });
+    syncSave();
+  }catch(e){
+    console.error('Load error:',e);
+    load();
+  }
+}
+
+async function initApp(){
+  try {
+    // Wait for DOM if not ready
+    const lo=document.getElementById('loginOverlay');
+    const ma=document.getElementById('mainApp');
+    const lb=document.getElementById('logoutBtn');
+    if(lo) lo.style.display='none';
+    if(ma) ma.style.display='grid';
+    if(lb) lb.style.display='';
+    await syncLoad();
+    weekStart=monday(new Date());
+    if(weekStart<new Date(selYear+'-01-01')||weekStart>new Date(selYear+'-12-31'))
+      weekStart=new Date(selYear+'-01-05');
+    renderSidebar();
+    renderTeam();
+    renderLegend();
+  } catch(e) {
+    console.error('initApp error:', e);
+    const lo=document.getElementById('loginOverlay');
+    const ma=document.getElementById('mainApp');
+    const le=document.getElementById('loginError');
+    if(lo) lo.style.display='flex';
+    if(ma) ma.style.display='none';
+    if(le){ le.textContent='Error al cargar: '+e.message; le.style.display='block'; }
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// CONSTANTES
+// ════════════════════════════════════════════════════════
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DAYS_S = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+const FESTIVOS_BY_YEAR = {
+  2026: new Set([
+    '2026-01-01','2026-01-06','2026-04-02','2026-04-03',
+    '2026-05-01','2026-05-02','2026-05-15','2026-08-15',
+    '2026-10-12','2026-11-02','2026-11-09','2026-12-07',
+    '2026-12-08','2026-12-24','2026-12-25','2026-12-31',
+  ]),
+  2027: new Set([
+    '2027-01-01','2027-01-06','2027-03-25','2027-03-26',
+    '2027-05-01','2027-05-03','2027-10-12','2027-11-01',
+    '2027-12-06','2027-12-08','2027-12-24','2027-12-25','2027-12-31',
+  ]),
+};
+const FESTIVOS_ESP_BY_YEAR = {
+  2026: new Set(['2026-01-01','2026-01-06','2026-12-25']),
+  2027: new Set(['2027-01-01','2027-01-06','2027-12-25']),
+};
+let selYear = 2026;
+// Festivos de TODOS los años a la vez: una misma fecha es igual vista desde 2026 o desde 2027
+const FESTIVOS = new Set(Object.values(FESTIVOS_BY_YEAR).flatMap(s=>[...s]));
+const FESTIVOS_ESP = new Set(Object.values(FESTIVOS_ESP_BY_YEAR).flatMap(s=>[...s]));
+const FESTIVO_NAMES = {
+  '2026-01-01':'Año Nuevo ⭐','2026-01-06':'Reyes ⭐',
+  '2027-01-01':'Año Nuevo ⭐','2027-01-06':'Reyes ⭐',
+  '2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo',
+  '2027-05-01':'Día del Trabajo','2027-05-03':'Com. de Madrid',
+  '2027-10-12':'Fiesta Nacional','2027-11-01':'Todos los Santos',
+  '2027-12-06':'Constitución','2027-12-08':'Inmaculada',
+  '2027-12-24':'Nochebuena','2027-12-25':'Navidad ⭐','2027-12-31':'Nochevieja',
+  '2026-04-02':'J.Santo','2026-04-03':'V.Santo',
+  '2026-05-01':'Trabajo','2026-05-02':'C.Madrid',
+  '2026-05-15':'S.Isidro','2026-08-15':'Asunción',
+  '2026-10-12':'Hispanidad','2026-11-02':'T.Santos',
+  '2026-11-09':'Almudena','2026-12-07':'Constitución',
+  '2026-12-08':'Inmaculada','2026-12-24':'Nochebuena',
+  '2026-12-25':'Navidad ⭐','2026-12-31':'Nochevieja',
+};
+
+const OCUP_COLORS = {
+  JEF:'#4f7cff',EXP:'#9b6dff',CL6:'#2dca7e',CA3:'#ff8c42',
+  ECL6:'#26c9b0',ECA3:'#ff6a00',CTOT:'#ff6eb4',ECTOT:'#0ea5e9',
+  HM:'#ff4d6a',LD:'#ffcc4d',LH:'#ffb347',
+  VAC:'#3ecf60',PER:'#ffd166',BJ:'#ff3333',LIBRE:'#1a1a24',ALTA:'#0ea5e9',NT:'#555566',
+};
+
+// Horas base por turno [in, out, breakMin]
+const TURNO_HOURS = {
+  M:    ['07:00','15:00', 0],
+  T:    ['14:30','22:30', 0],
+  MTT:  ['07:00','15:00', 0],
+  TT:   ['14:30','22:30', 0],
+  '10H SAT': ['09:00','21:00',120],
+  '10H DOM': ['09:30','21:30',120],
+};
+
+const AUSENCIAS = new Set(['VAC','LD','LH','HM','PER','BJ','LIBRE','NT','ALTA']);
+const FDI_ALTA = new Set(['ALTA']); // Alta SS sin trabajar — solo para FDI
+const EXTRA_OCUPS = new Set(['ECL6','ECA3','ECTOT']);
+
+// ════════════════════════════════════════════════════════
+// TRABAJADORES
+// ════════════════════════════════════════════════════════
+const WORKERS_DEF = [
+  {id:'CLO',name:'Carlos López',     color:'#4f7cff',contract:'40H',
+   weekType:[
+     {ocup:'JEF',turno:'SP',in:'09:00',out:'17:00',brk:0},
+     {ocup:'JEF',turno:'SP',in:'09:00',out:'17:00',brk:0},
+     {ocup:'JEF',turno:'SP',in:'09:00',out:'17:00',brk:0},
+     {ocup:'JEF',turno:'SP',in:'09:00',out:'17:00',brk:0},
+     {ocup:'JEF',turno:'SP',in:'09:00',out:'17:00',brk:0},
+     null,null]},
+  {id:'JSA',name:'José A. Salgado',  color:'#2dca7e',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     null,null]},
+  {id:'MHE',name:'María Hernández',  color:'#9b6dff',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     null,null]},
+  {id:'MJJ',name:'María José Juárez',color:'#ff8c42',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     null,null]},
+  {id:'AMO',name:'Alfredo Moncada',  color:'#26c9b0',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     null,null]},
+  {id:'GRI',name:'Guadalupe Risco',  color:'#ffcc4d',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     {ocup:'EXP',turno:'T',in:'14:30',out:'22:30',brk:0},
+     null,null]},
+  {id:'POR',name:'Pablo Ortega',     color:'#ff4d6a',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     null,null]},
+  {id:'ACA',name:'Alejandro Calero', color:'#a78bfa',contract:'40H',
+   weekType:[
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     {ocup:'EXP',turno:'M',in:'07:00',out:'15:00',brk:0},
+     null,null]},
+  {id:'CMA',name:'Cristina Maldonado',color:'#f472b6',contract:'20H',
+   weekType:[null,null,null,null,null,
+     {ocup:'EXP',turno:'10H SAT',in:'09:00',out:'21:00',brk:120},
+     {ocup:'EXP',turno:'10H DOM',in:'09:30',out:'21:30',brk:120}]},
+  {id:'AHD',name:'Andrés H. Dávalos',color:'#34d399',contract:'FDI',weekType:[null,null,null,null,null,null,null]},
+  {id:'ESO',name:'Elena Sobrino',    color:'#f472b6',contract:'FDI',weekType:[null,null,null,null,null,null,null]},
+  {id:'MNU',name:'Miguel Nuevo',     color:'#fb923c',contract:'FDI',weekType:[null,null,null,null,null,null,null]},
+];
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let workers = [];     // array mutable con weekType modificable
+let calData = {};     // {wId: {ds: {ocup,turno,in,out,brk,lc,hex,pc,je,ft,tk,fs,pwe,mot,prod}}}
+let bolsas  = {};     // {wId: {vacIni,ldIni,lhIni}}
+let rfData  = {};     // {wId: {ds: {k1:true...}}} conceptos RF
+let selW    = 'CLO';
+let weekStart = null;
+let rangeStart= null; // ds
+let rangeEnd  = null; // ds
+let applyFac  = false; // toggle FAC en barra de rango
+let selectedDays = new Set(); // días seleccionados salteados (Ctrl+Click)
+let mCtx      = null; // {wId,ds}
+let mMarks    = {};
+
+function save(){
+  try{
+    localStorage.setItem('ta_workers', JSON.stringify(workers));
+    localStorage.setItem('ta_cal', JSON.stringify(calData));
+    localStorage.setItem('ta_bolsas', JSON.stringify(bolsas));
+    localStorage.setItem('ta_rf', JSON.stringify(rfData));
+  }catch(e){}
+}
+function load(){
+  try{
+    const w=localStorage.getItem('ta_workers');
+    const c=localStorage.getItem('ta_cal');
+    const b=localStorage.getItem('ta_bolsas');
+    if(w) workers=JSON.parse(w);
+    else  workers=WORKERS_DEF.map(x=>JSON.parse(JSON.stringify(x)));
+    if(c) calData=JSON.parse(c); else calData={};
+    if(b) bolsas=JSON.parse(b);  else bolsas={};
+    const r=localStorage.getItem('ta_rf');
+    if(r) rfData=JSON.parse(r); else rfData={};
+  }catch(e){
+    workers=WORKERS_DEF.map(x=>JSON.parse(JSON.stringify(x)));
+    calData={}; bolsas={};
+  }
+  workers.forEach(w=>{
+    if(!calData[w.id]) calData[w.id]={};
+    if(!bolsas[w.id]){
+      // FDI arrancan con 0 (acumulan proporcionalmente), el resto con valores estándar
+      if(w.contract==='FDI') bolsas[w.id]={vacIni:0,ldIni:0,lhIni:0};
+      else bolsas[w.id]={vacIni:168,ldIni:64,lhIni:0};
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// DATE HELPERS
+// ════════════════════════════════════════════════════════
+const ds=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day};
+function localDay(dsStr){const[y,m,d]=dsStr.split("-").map(Number);return(new Date(y,m-1,d).getDay()+6)%7}
+const addD=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+function monday(d){const r=new Date(d);const dow=r.getDay()||7;r.setDate(r.getDate()-dow+1);r.setHours(0,0,0,0);return r}
+function fmtDate(d){return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function t2min(t){if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m}
+function effectiveHours(wId, dsStr){
+  const d=getDayData(wId,dsStr);
+  // 1. Datos manuales del día → máxima prioridad
+  if(d.in && d.out) return {in:d.in, out:d.out, brk:d.brk||0};
+  // 2. Semana tipo IN/OUT → segunda prioridad (prevalece sobre horario estándar del turno)
+  const dow=localDay(dsStr);
+  const w=workers.find(x=>x.id===wId);
+  const wt=w?.weekType?.[dow];
+  if(wt && wt.in && wt.out) return {in:wt.in, out:wt.out, brk:wt.brk||0};
+  // 3. Horario estándar del turno → solo si no hay IN/OUT en semana tipo
+  const turno=effectiveTurno(wId,dsStr);
+  if(!turno) return null;
+  const th=TURNO_HOURS[turno];
+  if(th) return {in:th[0],out:th[1],brk:th[2]};
+  return null;
+}
+function netHours(h){
+  if(!h) return 0;
+  return Math.max(0,(t2min(h.out)-t2min(h.in)-h.brk)/60);
+}
+function contractBase(wId, dsStr){
+  const w=workers.find(x=>x.id===wId);
+  if(!w) return 8;
+  // Contrato del día tiene prioridad sobre el del trabajador
+  const dayContract = dsStr ? (getDayData(wId,dsStr).contract||w.contract) : w.contract;
+  if(dayContract==='40H') return 8;
+  if(dayContract==='20H'){
+    const sat=w.weekType[5];
+    if(sat) return netHours({in:sat.in,out:sat.out,brk:sat.brk||0});
+    return 10;
+  }
+  return 8;
+}
+
+// ════════════════════════════════════════════════════════
+// EFECTIVO
+// ════════════════════════════════════════════════════════
+function getDayData(wId,dsStr){return (calData[wId]||{})[dsStr]||{}}
+function effectiveOcup(wId,dsStr){
+  const d=getDayData(wId,dsStr);
+  if(d.ocup) return d.ocup;  // datos manuales siempre tienen prioridad
+  if(FESTIVOS.has(dsStr)) return 'LIBRE';
+  const w=workers.find(x=>x.id===wId);
+  if(w.contract==='FDI') return 'LIBRE';  // FDI: LIBRE salvo asignación manual
+  const dow=localDay(dsStr);
+  const wt=w?.weekType?.[dow];
+  return wt?.ocup||'LIBRE';
+}
+function effectiveTurno(wId,dsStr){
+  const d=getDayData(wId,dsStr);
+  if(d.turno) return d.turno;
+  const ocup=effectiveOcup(wId,dsStr);
+  if(AUSENCIAS.has(ocup)) return '';
+  const dow=localDay(dsStr);
+  const w=workers.find(x=>x.id===wId);
+  return w?.weekType?.[dow]?.turno||'';
+}
+function isWorking(wId,dsStr){
+  return !AUSENCIAS.has(effectiveOcup(wId,dsStr));
+}
+function hasActivity(wId,dsStr){
+  // Tiene actividad si trabaja O si tiene una ausencia explícitamente marcada
+  const ocup=effectiveOcup(wId,dsStr);
+  if(!AUSENCIAS.has(ocup)) return true; // trabaja
+  if(ocup==='LIBRE') return false;      // realmente libre (semana tipo vacía o festivo)
+  return true; // ausencia marcada (VAC, LD, BJ, etc.)
+}
+
+// ════════════════════════════════════════════════════════
+// BOLSAS
+// ════════════════════════════════════════════════════════
+function calcBolsas(wId){
+  const w=workers.find(x=>x.id===wId);
+  const isFDI=w&&w.contract==='FDI';
+  const b=selYear===2026
+    ? (bolsas[wId]||(isFDI?{vacIni:0,ldIni:0,lhIni:0}:{vacIni:168,ldIni:64,lhIni:0}))
+    : getBolsaYear(wId);
+  let vacU=0,ldU=0,lhU=0,genE=0,genF=0,hmU=0,bjDias=0,perDias=0,genVacFest=0;
+  // FDI: acumulación proporcional por días trabajados (base 8h)
+  let fdiVacGen=0,fdiLdGen=0;
+  // Solo procesar días del año seleccionado
+  const ydPrefix=selYear+'-';
+  const wd=Object.fromEntries(
+    Object.entries(calData[wId]||{}).filter(([k])=>k.startsWith(ydPrefix))
+  );
+  for(const [dsStr,d] of Object.entries(wd)){
+    const oc=effectiveOcup(wId,dsStr);
+    if(oc==='VAC'){
+      vacU+=8;
+      // Convenio: si el día VAC es festivo → genera +8h en LH (no consume bolsa libre neta)
+      if(FESTIVOS.has(dsStr)) genVacFest+=8;
+    }
+    else if(oc==='LD') ldU+=8;
+    else if(oc==='LH') lhU+=8;
+    else if(oc==='BJ') bjDias++;
+    else if(oc==='PER') perDias++;
+    if(d.hmed) hmU+=d.hmed;
+    if(d.hlh) lhU+=d.hlh;
+    // FDI: acumular VAC y LD por cada día trabajado (8h = 1 jornada)
+    if(isFDI && (!AUSENCIAS.has(oc) || FDI_ALTA.has(oc))){
+      fdiVacGen+=0.04; // 0.04 días VAC por jornada trabajada o de alta
+      fdiLdGen+=0.02;  // 0.02 días LD por jornada trabajada o de alta
+    }
+    if(d.lc==='L'){
+      const h=effectiveHours(wId,dsStr);
+      const net=netHours(h)||d.hex||0;
+      const isFT=!!d.ft, isFS=!!d.fs, isJE=!!d.je;
+      if(isFT||isFS) genF+=net*1.75;
+      else if(isJE) genE+=net*1.5;
+    }
+  }
+  // Para FDI: el "inicial" es el arrastrado + lo generado este año
+  const vacIniEff = isFDI ? b.vacIni + fdiVacGen : b.vacIni;
+  const ldIniEff  = isFDI ? b.ldIni  + fdiLdGen  : b.ldIni;
+  return{
+    vacIni:b.vacIni, vacIniEff, vacU,
+    vacS: vacIniEff - vacU,
+    fdiVacGen: isFDI?fdiVacGen:null,
+    ldIni:b.ldIni, ldIniEff, ldU,
+    ldS: ldIniEff - ldU,
+    fdiLdGen: isFDI?fdiLdGen:null,
+    lhIni:b.lhIni,lhU,genE,genF,genVacFest,
+    carry:b.carry||null, lhOverridden:!!b.lhOverridden,
+    lhS:b.lhIni-lhU+genE+genF+genVacFest,
+    hmU, bjDias, perDias,
+    isFDI,
+  };
+}
+
+
+// ════════════════════════════════════════════════════════
+// FICHAS DE TRABAJADORES
+// ════════════════════════════════════════════════════════
+const WORKER_COLORS=['#4f7cff','#9b6dff','#2dca7e','#ff8c42','#26c9b0','#ff6eb4',
+  '#ff4d6a','#ffcc4d','#a78bfa','#34d399','#f472b6','#fb923c',
+  '#22d3ee','#4ade80','#f97316','#e879f9'];
+
+let fichaCtx=null; // null=nuevo, wId=editar
+
+function buildColorPicker(selectedColor){
+  return WORKER_COLORS.map(c=>`
+    <div class="color-dot${c===selectedColor?' sel':''}"
+      style="background:${c}" onclick="selectColor('${c}')"
+      title="${c}"></div>`).join('');
+}
+function selectColor(c){
+  document.getElementById('fColor').value=c;
+  document.querySelectorAll('.color-dot').forEach(d=>{
+    d.classList.toggle('sel', d.style.background===c||d.title===c);
+  });
+}
+
+function abrirFichaNew(){
+  fichaCtx=null;
+  document.getElementById('fichaTitle').textContent='Nuevo trabajador';
+  document.getElementById('fichaSubtitle').textContent='';
+  document.getElementById('fNombre').value='';
+  document.getElementById('fCodigo').value='';
+  document.getElementById('fDNI').value='';
+  document.getElementById('fEmail').value='';
+  document.getElementById('fDir').value='';
+  document.getElementById('fTelTrab').value='';
+  document.getElementById('fTelPart').value='';
+  document.getElementById('fSS').value='';
+  document.getElementById('fCateg').value='';
+  document.getElementById('fAlta').value='';
+  document.getElementById('fContrato').value='40H';
+  document.getElementById('fColor').value='#4f7cff';
+  document.getElementById('fichaColorPicker').innerHTML=buildColorPicker('#4f7cff');
+  document.getElementById('fichaEstadoSection').style.display='none';
+  document.getElementById('fichaOverlay').classList.add('open');
+}
+
+function abrirFicha(wId){
+  const w=workers.find(x=>x.id===wId); if(!w) return;
+  fichaCtx=wId;
+  document.getElementById('fichaTitle').textContent=w.name;
+  document.getElementById('fichaSubtitle').textContent=w.id+(w.baja?' · BAJA':'');
+  document.getElementById('fNombre').value=w.name||'';
+  document.getElementById('fCodigo').value=w.id||'';
+  document.getElementById('fDNI').value=w.dni||'';
+  document.getElementById('fEmail').value=w.email||'';
+  document.getElementById('fDir').value=w.dir||'';
+  document.getElementById('fTelTrab').value=w.telTrab||'';
+  document.getElementById('fTelPart').value=w.telPart||'';
+  document.getElementById('fSS').value=w.ss||'';
+  document.getElementById('fCateg').value=w.categ||'';
+  document.getElementById('fAlta').value=w.alta||'';
+  document.getElementById('fContrato').value=w.contract||'40H';
+  document.getElementById('fColor').value=w.color||'#4f7cff';
+  document.getElementById('fichaColorPicker').innerHTML=buildColorPicker(w.color||'#4f7cff');
+  // Estado
+  const esSec=document.getElementById('fichaEstadoSection');
+  esSec.style.display='block';
+  const badge=document.getElementById('fichaEstadoBadge');
+  const bajaBtn=document.getElementById('fichaBajaBtn');
+  if(w.baja){
+    badge.innerHTML=`<span style="color:var(--red)">⚠ BAJA${w.fechaBaja?' el '+w.fechaBaja:''}</span>`;
+    bajaBtn.style.display='none';
+  } else {
+    badge.innerHTML=`<span style="color:var(--green)">✓ ACTIVO</span>`;
+    bajaBtn.style.display='';
+  }
+  document.getElementById('fichaOverlay').classList.add('open');
+}
+
+function closeFicha(){
+  document.getElementById('fichaOverlay').classList.remove('open');
+  fichaCtx=null;
+}
+
+function guardarFicha(){
+  const nombre=document.getElementById('fNombre').value.trim();
+  const codigo=document.getElementById('fCodigo').value.trim().toUpperCase();
+  if(!nombre||!codigo){alert('Nombre y código son obligatorios');return;}
+  // Validar código único si es nuevo
+  if(!fichaCtx && workers.find(w=>w.id===codigo)){
+    alert('Ya existe un trabajador con ese código. Usa otro.');return;
+  }
+  if(fichaCtx){
+    // Editar existente
+    const w=workers.find(x=>x.id===fichaCtx);
+    if(!w) return;
+    w.name=nombre;
+    w.color=document.getElementById('fColor').value;
+    w.contract=document.getElementById('fContrato').value;
+    w.dni=document.getElementById('fDNI').value.trim();
+    w.email=document.getElementById('fEmail').value.trim();
+    w.dir=document.getElementById('fDir').value.trim();
+    w.telTrab=document.getElementById('fTelTrab').value.trim();
+    w.telPart=document.getElementById('fTelPart').value.trim();
+    w.ss=document.getElementById('fSS').value.trim();
+    w.categ=document.getElementById('fCateg').value.trim();
+    w.alta=document.getElementById('fAlta').value;
+  } else {
+    // Nuevo trabajador
+    const nuevoW={
+      id:codigo, name:nombre,
+      color:document.getElementById('fColor').value,
+      contract:document.getElementById('fContrato').value,
+      weekType:[null,null,null,null,null,null,null],
+      dni:document.getElementById('fDNI').value.trim(),
+      email:document.getElementById('fEmail').value.trim(),
+      dir:document.getElementById('fDir').value.trim(),
+      telTrab:document.getElementById('fTelTrab').value.trim(),
+      telPart:document.getElementById('fTelPart').value.trim(),
+      ss:document.getElementById('fSS').value.trim(),
+      categ:document.getElementById('fCateg').value.trim(),
+      alta:document.getElementById('fAlta').value,
+      baja:false,
+    };
+    workers.push(nuevoW);
+    if(!calData[codigo]) calData[codigo]={};
+    if(!bolsas[codigo]){
+      const esFDI2=document.getElementById('fContrato').value==='FDI';
+      bolsas[codigo]=esFDI2?{vacIni:0,ldIni:0,lhIni:0}:{vacIni:168,ldIni:64,lhIni:0};
+    }
+    selW=codigo;
+  }
+  syncSave();
+  closeFicha();
+  renderSidebar();
+  renderAll();
+}
+
+function darDeBaja(){
+  if(!fichaCtx) return;
+  const w=workers.find(x=>x.id===fichaCtx);
+  if(!w) return;
+  if(!confirm(`¿Dar de baja definitiva a ${w.name}?\nDesaparecerá de todas las vistas pero sus datos quedan guardados.`)) return;
+  w.baja=true;
+  w.fechaBaja=new Date().toLocaleDateString('es-ES');
+  // Si era el seleccionado, cambiar a otro
+  if(selW===fichaCtx){
+    const activo=workers.find(x=>!x.baja);
+    if(activo) selW=activo.id;
+  }
+  syncSave();
+  closeFicha();
+  renderSidebar();
+  renderAll();
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER SIDEBAR
+// ════════════════════════════════════════════════════════
+function renderSidebar(){
+  const cTag={
+    '40H':'<span class="ctag ctag-40">40H</span>',
+    '20H':'<span class="ctag ctag-20">20H</span>',
+    'FDI':'<span class="ctag ctag-fdi">FDI</span>',
+  };
+  const activos=workers.filter(w=>!w.baja);
+  const bajas=workers.filter(w=>w.baja);
+  document.getElementById('wList').innerHTML=activos.map(w=>`
+    <div class="w-item${w.id===selW?' active':''}" onclick="selWorker('${w.id}')">
+      <div class="w-avatar" style="background:${w.color}22;color:${w.color}">${w.id.slice(0,3)}</div>
+      <div style="min-width:0;flex:1">
+        <div class="w-name">${w.name.split(' ').slice(0,2).join(' ')}</div>
+        <div class="w-meta">${cTag[w.contract]||''} <span>${w.id}</span></div>
+      </div>
+      <div style="font-size:14px;opacity:.3;cursor:pointer;padding:2px 4px"
+        onclick="event.stopPropagation();abrirFicha('${w.id}')" title="Ver ficha">⚙</div>
+    </div>`).join('');
+  // Bajas
+  const bajaSec=document.getElementById('sbBajaToggle');
+  const bajaList=document.getElementById('wListBajas');
+  const bajaCount=document.getElementById('sbBajaCount');
+  if(bajas.length>0){
+    bajaSec.style.display='flex';
+    bajaCount.textContent=bajas.length;
+    bajaList.innerHTML=bajas.map(w=>`
+      <div class="w-item w-item-baja" onclick="abrirFicha('${w.id}')" title="Ver ficha (dado de baja)">
+        <div class="w-avatar" style="background:#33333388;color:#666;font-size:9px">${w.id.slice(0,3)}</div>
+        <div style="min-width:0;flex:1">
+          <div class="w-name" style="color:var(--text3)">${w.name.split(' ').slice(0,2).join(' ')}</div>
+          <div class="w-meta"><span style="color:var(--red);font-size:9px">BAJA</span></div>
+        </div>
+      </div>`).join('');
+  } else {
+    bajaSec.style.display='none';
+  }
+}
+function toggleBajas(){
+  const el=document.getElementById('wListBajas');
+  const tog=document.getElementById('sbBajaToggle');
+  el.style.display=el.style.display==='none'?'block':'none';
+  tog.innerHTML=tog.innerHTML.replace(/[▸▾]/,el.style.display==='none'?'▸':'▾');
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER VISTA EQUIPO
+// ════════════════════════════════════════════════════════
+function renderTeam(){
+  const days=Array.from({length:7},(_,i)=>addD(weekStart,i));
+  const todayS=ds(new Date());
+  document.getElementById('weekLabel').textContent=
+    `${fmtDate(days[0])} — ${fmtDate(days[6])}`;
+
+  // Solo mostrar trabajadores que trabajan algún día de la semana
+  const activeW=workers.filter(w=>!w.baja&&days.some(d=>hasActivity(w.id,ds(d))));
+
+  let h='<thead><tr>';
+  h+=`<th class="th-corner">TRABAJADOR</th>`;
+  days.forEach((d,i)=>{
+    const dsStr=ds(d); const isFest=FESTIVOS.has(dsStr);
+    const isWE=i>=5;
+    const cls=[dsStr===todayS?'today':'',isWE?'weekend':'',isFest?'fest':''].filter(Boolean).join(' ');
+    h+=`<th class="th-day ${cls}" style="border:1px solid var(--border)">
+      <div class="th-day-name">${DAYS_S[i]}</div>
+      <div class="th-day-num" style="color:${isWE?'#ff8c42':isFest?'#ff6eb4':'var(--text)'}">${d.getDate()}</div>
+      ${isFest?`<div class="fest-label">${FESTIVO_NAMES[dsStr]||'Festivo'}</div>`:''}
+    </th>`;
+  });
+  h+='</tr></thead><tbody>';
+
+  activeW.forEach(w=>{
+    h+=`<tr><td style="border:1px solid var(--border)">
+      <div class="td-worker">
+        <div class="w-avatar" style="background:${w.color}22;color:${w.color};width:22px;height:22px;font-size:9px">${w.id.slice(0,3)}</div>
+        <span style="font-size:11px;font-weight:700">${w.id}</span>
+      </div></td>`;
+    days.forEach(d=>{
+      const dsStr=ds(d);
+      const ocup=effectiveOcup(w.id,dsStr);
+      const turno=effectiveTurno(w.id,dsStr);
+      const hours=effectiveHours(w.id,dsStr);
+      const bg=OCUP_COLORS[ocup]||'#2a2a35';
+      const libre=AUSENCIAS.has(ocup);
+      const isAus=libre&&ocup!=='LIBRE';
+      const tdW=getDayData(w.id,dsStr);
+      const hmW=!isAus&&!libre&&tdW.hmed>0;
+      const hlW=!isAus&&!libre&&tdW.hlh>0;
+      h+=`<td style="border:1px solid var(--border);padding:3px" onclick="openModal('${w.id}','${dsStr}')">
+        <div class="day-cell" style="position:relative">
+          <div class="dc-inner ${libre&&!isAus?'dc-libre':''}"
+            style="${isAus?`background:${bg}18;border:1px solid ${bg}44`:(libre?'':'background:'+bg+'18;border:1px solid '+bg+'44')}">
+            <div class="dc-ocup" style="color:${libre?'var(--text3)':bg}">${isAus?ocup:libre?'':ocup}</div>
+            <div class="dc-turno" style="color:${libre?'var(--text3)':bg}">${isAus?'AUSENCIA':libre?'':turno||'–'}</div>
+            <div class="dc-h">${isAus?'':hours?hours.in+' '+hours.out:''}</div>
+          </div>
+          ${hmW||hlW||tdW.fac?`<div style="position:absolute;bottom:4px;right:4px;display:flex;gap:2px;align-items:center">
+            ${tdW.fac?`<span style="font-size:9px;opacity:.9" title="Marcado para facturar">💶</span>`:''}
+            ${hlW?`<span style="background:#ffcc4d22;color:#ffcc4d;border-radius:2px;padding:1px 3px;font-size:8px;font-weight:700">${tdW.hlh}L</span>`:''}
+            ${hmW?`<span style="background:#ff4d6a22;color:#ff4d6a;border-radius:2px;padding:1px 3px;font-size:8px;font-weight:700">${tdW.hmed}🏥</span>`:''}
+          </div>`:''}
+        </div></td>`;
+    });
+    h+=`</tr>`;
+  });
+  h+='</tbody>';
+  document.getElementById('teamTable').innerHTML=h;
+  renderLegend();
+}
+
+function renderLegend(){
+  const items=Object.entries(OCUP_COLORS).filter(([k])=>k!=='LIBRE');
+  document.getElementById('legend').innerHTML=items.map(([k,c])=>
+    `<div class="leg"><div class="leg-dot" style="background:${c}"></div>${k}</div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER VISTA TRABAJADOR
+// ════════════════════════════════════════════════════════
+function buildWeekTypeSection(w){
+  if(w.contract!=='FDI'){
+    return '<div class="section-title" style="margin-bottom:8px">Semana tipo</div>' +
+      '<div class="week-type-grid">' +
+      '<div></div>' +
+      DAYS_S.map(d=>'<div class="wtg-header">'+d+'</div>').join('') +
+      renderWeekTypeRows(w) +
+      '</div>';
+  }
+  return '<div style="padding:10px 0;font-size:12px;color:var(--text2)">'+
+    '⚡ Trabajador FDI — sin semana tipo. Asigna días de trabajo directamente en el calendario.</div>';
+}
+function renderWorker(){
+  const w=workers.find(x=>x.id===selW); if(!w) return;
+  if(w.baja){
+    document.getElementById('wDetailTitle').textContent=w.name;
+    document.getElementById('wDetailMeta').textContent='BAJA · '+w.id;
+    document.getElementById('workerLayout').innerHTML=`
+      <div style="padding:30px;text-align:center;color:var(--text3)">
+        <div style="font-size:40px;margin-bottom:12px">⚠</div>
+        <div style="font-size:14px;font-weight:700;color:var(--red)">Trabajador dado de baja</div>
+        <div style="font-size:12px;margin-top:6px">${w.fechaBaja?'Fecha de baja: '+w.fechaBaja:''}</div>
+        <button class="btn" style="margin-top:16px" onclick="abrirFicha('${w.id}')">Ver ficha archivada</button>
+      </div>`;
+    return;
+  }
+  document.getElementById('wDetailTitle').textContent=w.name;
+  document.getElementById('wDetailMeta').textContent=`${w.id} · ${w.contract}`;
+
+  const b=calcBolsas(selW);
+  const layout=document.getElementById('workerLayout');
+  try {
+  layout.innerHTML=`
+    <!-- CONFIGURACIÓN -->
+    <div class="section-block">
+      <div class="section-title">Configuración del trabajador</div>
+      <div class="contract-row">
+        <span class="contract-label">Tipo contrato:</span>
+        <div class="seg-ctrl">
+          ${['40H','20H','FDI'].map(c=>`<button class="seg-opt${w.contract===c?' on':''}"
+            onclick="setContract('${c}')">${c}</button>`).join('')}
+        </div>
+      </div>
+      ${buildWeekTypeSection(w)}
+    </div>
+
+    <!-- BOLSAS -->
+    <div class="section-block">
+      <div class="section-title">Bolsas de horas</div>
+      <div class="bolsas-row">${renderBolsaCards(b,selW)}</div>
+    </div>
+
+    <!-- CALENDARIO -->
+    <div class="section-block" style="border:none;flex:1">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="section-title" style="margin-bottom:0">Planning anual</div>
+        <div class="range-info" id="rangeInfo">Click: seleccionar rango · Shift+Click: fin de rango · Doble click: editar día</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="applyRow" style="display:none">
+          <select class="field-select" id="applyOcup" style="width:155px">
+            <option value="">— Ocupación —</option>
+            <optgroup label="Trabajo">
+              <option value="JEF">JEF — Jefe Explotación</option>
+              <option value="EXP">EXP — Explotación</option>
+              <option value="CL6">CL6 — Coord. L6</option>
+              <option value="CA3">CA3 — Coord. A3</option>
+              <option value="ECL6">ECL6 — Explo + Coord. L6</option>
+              <option value="ECA3">ECA3 — Explo + Coord. A3</option>
+              <option value="CTOT">CTOT — Coord. Total</option>
+              <option value="ECTOT">ECTOT — Explo + Coord. Total</option>
+            </optgroup>
+            <optgroup label="Ausencias">
+              <option value="VAC">VAC — Vacaciones</option>
+              <option value="LD">LD — Libre Disposición</option>
+              <option value="LH">LH — Libre por Horas</option>
+              <option value="PER">PER — Permiso</option>
+              <option value="HM">HM — Médico</option>
+              <option value="BJ">BJ — Baja</option>
+            </optgroup>
+            <optgroup label="FDI">
+              <option value="ALTA">ALTA — Alta SS sin trabajar</option>
+            </optgroup>
+            <optgroup label="Otros">
+              <option value="NT">N.T. — No trabaja</option>
+            </optgroup>
+          </select>
+          <select class="field-select" id="applyTurno" style="width:130px">
+            <option value="">— Turno (opc.) —</option>
+            <option value="M">M — Mañana</option>
+            <option value="T">T — Tarde</option>
+            <option value="MTT">MTT — Mañana Teletrabajo</option>
+            <option value="TT">TT — Tarde Teletrabajo</option>
+            <option value="10H SAT">10H SAT</option>
+            <option value="10H DOM">10H DOM</option>
+            <option value="SP">SP — Especial</option>
+          </select>
+          <input class="field-select" id="applyIn" type="time" step="1800"
+            style="width:90px;font-family:'DM Mono',monospace;font-size:12px" title="Hora entrada (opcional)">
+          <input class="field-select" id="applyOut" type="time" step="1800"
+            style="width:90px;font-family:'DM Mono',monospace;font-size:12px" title="Hora salida (opcional)">
+          <!-- Marcas rápidas -->
+          <div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap">
+            <span style="font-size:9px;color:var(--text3);margin-right:2px">MARCAS:</span>
+            <div id="applyMk-JE" class="mk" onclick="toggleApplyMark('JE')" style="padding:4px 7px;font-size:9px">JE</div>
+            <div id="applyMk-FT" class="mk" onclick="toggleApplyMark('FT')" style="padding:4px 7px;font-size:9px">FT</div>
+            <div id="applyMk-FS" class="mk" onclick="toggleApplyMark('FS')" style="padding:4px 7px;font-size:9px">FS</div>
+            <div id="applyMk-PC" class="mk" onclick="toggleApplyMark('PC')" style="padding:4px 7px;font-size:9px">PC</div>
+            <div id="applyMk-PWE" class="mk" onclick="toggleApplyMark('PWE')" style="padding:4px 7px;font-size:9px">PWE</div>
+            <div id="applyMk-HMT" class="mk" onclick="toggleApplyMark('HMT')" style="padding:4px 7px;font-size:9px">HMT</div>
+            <div id="applyMk-TK" class="mk" onclick="toggleApplyMark('TK')" style="padding:4px 7px;font-size:9px;color:#2dca7e;border-color:#2dca7e44">TK</div>
+          </div>
+          <!-- L/C -->
+          <select class="field-select" id="applyLc" style="width:90px">
+            <option value="">L/C (opc.)</option>
+            <option value="L">L — Librar</option>
+            <option value="C">C — Cobrar</option>
+          </select>
+          <!-- Motivo -->
+          <select class="field-select" id="applyMot" style="width:130px">
+            <option value="">Motivo (opc.)</option>
+            <option value="NP">NP — Nec. Producción</option>
+            <option value="ST">ST — Sustitución</option>
+            <option value="SB">SB — Sust. por Baja</option>
+          </select>
+          <!-- Producción -->
+          <select class="field-select" id="applyProd" style="width:100px">
+            <option value="">Producción (opc.)</option>
+            <option value="L6">L6 — La Sexta</option>
+            <option value="A3">A3 — Antena 3</option>
+          </select>
+          <div id="applyFacBtn"
+            onclick="toggleApplyFac()"
+            style="padding:6px 12px;border-radius:5px;font-size:11px;font-weight:800;
+              cursor:pointer;border:2px dashed #554400;background:var(--surface2);
+              color:#887700;transition:all .15s;user-select:none;white-space:nowrap"
+            title="Activar/desactivar FAC para el rango">
+            &#x1F4B6; FAC
+          </div>
+          <button class="btn btn-accent" onclick="applyRange()">Aplicar</button>
+          <button class="btn btn-red" onclick="clearRange()">Limpiar</button>
+          <button class="btn" onclick="cancelRange()">Cancelar</button>
+        </div>
+      </div>
+      <div class="months-grid" id="monthsGrid"></div>
+    </div>
+  `;
+  } catch(e) { console.error('renderWorker error:', e); layout.innerHTML='<div style="padding:20px;color:red">Error: '+e.message+'</div>'; return; }
+  requestAnimationFrame(()=>renderMonthsGrid());
+}
+
+function renderWeekTypeRows(w){
+  const fields=[
+    {key:'ocup',label:'Ocupación',type:'select',opts:[
+      ['','—'],['JEF','JEF'],['EXP','EXP'],['CL6','CL6'],['CA3','CA3'],
+      ['ECL6','ECL6'],['ECA3','ECA3'],['CTOT','CTOT'],['ECTOT','ECTOT'],
+      ['VAC','VAC'],['LD','LD'],['LH','LH']]},
+    {key:'turno',label:'Turno',type:'select',opts:[
+      ['','—'],['M','M'],['T','T'],['MTT','MTT'],['TT','TT'],
+      ['10H SAT','10H SAT'],['10H DOM','10H DOM'],['SP','SP']]},
+    {key:'in',label:'Entrada',type:'time'},
+    {key:'out',label:'Salida',type:'time'},
+    {key:'brk',label:'Descanso(m)',type:'number'},
+  ];
+  const fieldsHtml=fields.map(f=>`
+    <div class="wtg-label">${f.label}</div>
+    ${w.weekType.map((wt,i)=>`
+      <div class="wtg-cell">
+        ${f.type==='select'?
+          `<select class="wtg-select" onchange="updateWT('${w.id}',${i},'${f.key}',this.value)">
+            ${f.opts.map(([v,l])=>`<option value="${v}"${wt&&wt[f.key]===v?' selected':''}>${l}</option>`).join('')}
+           </select>`:
+          `<input class="wtg-input" type="${f.type}" placeholder="${f.key==='brk'?'0':''}"
+            value="${wt&&wt[f.key]!==undefined?wt[f.key]:''}"
+            onchange="updateWT('${w.id}',${i},'${f.key}',this.value)">`
+        }
+      </div>`).join('')}
+  `).join('');
+
+  // Fila TK: toggle clicable por cada día de la semana
+  const tkRow=`
+    <div class="wtg-label" style="color:#2dca7e;font-weight:700">TK 🎫</div>
+    ${w.weekType.map((wt,i)=>`
+      <div class="wtg-cell" style="display:flex;align-items:center;justify-content:center;padding:4px 0">
+        <div onclick="toggleWT_TK('${w.id}',${i})"
+          style="width:26px;height:22px;border-radius:4px;cursor:pointer;
+            border:1.5px solid ${wt&&wt.tk?'#2dca7e':'var(--border2)'};
+            background:${wt&&wt.tk?'#2dca7e33':'transparent'};
+            display:flex;align-items:center;justify-content:center;
+            font-size:13px;transition:all .15s;color:#2dca7e"
+          title="${wt&&wt.tk?'TK activo — click para desactivar':'Sin TK — click para activar'}">
+          ${wt&&wt.tk?'✓':''}
+        </div>
+      </div>`).join('')}
+  `;
+
+  return fieldsHtml + tkRow;
+}
+
+function renderBolsaCards(b,wId){
+  const vacExtra=b.isFDI&&b.fdiVacGen>0?[
+    {l:'Arrastrado año ant.',v:b.vacIni.toFixed(2)+'d'},
+    {l:'Generado este año',v:'+'+b.fdiVacGen.toFixed(2)+'d'},
+  ]:[];
+  const ldExtra=b.isFDI&&b.fdiLdGen>0?[
+    {l:'Arrastrado año ant.',v:b.ldIni.toFixed(2)+'d'},
+    {l:'Generado este año',v:'+'+b.fdiLdGen.toFixed(2)+'d'},
+  ]:[];
+  const cards=[
+    {t:'VACACIONES',
+     ini:b.isFDI?b.vacIniEff:b.vacIni,
+     used:b.vacU, saldo:b.vacS, c:'#3ecf60', f:'vacIni',
+     iniLabel:b.isFDI?b.vacIniEff.toFixed(2)+'d':null,
+     extra:vacExtra,
+     fdi:b.isFDI},
+    {t:'LIBRE DISPOSICIÓN',
+     ini:b.isFDI?b.ldIniEff:b.ldIni,
+     used:b.ldU, saldo:b.ldS, c:'#ffcc4d', f:'ldIni',
+     iniLabel:b.isFDI?b.ldIniEff.toFixed(2)+'d':null,
+     extra:ldExtra,
+     fdi:b.isFDI},
+    {t:'BOLSA LIBRE (LH)',ini:b.lhIni,used:b.lhU,saldo:b.lhS,c:'#4f7cff',f:'lhIni',
+     note:b.carry?`<div style="margin-top:8px;padding:7px 9px;border:1px dashed #4f7cff;border-radius:6px;background:#4f7cff14;font-size:10px;line-height:1.5;color:var(--text2)">
+       <b style="color:#4f7cff">📥 Origen del inicial 2027</b><br>
+       Saldo a 31/12/2026 que pasa a esta bolsa (si es negativo, se descuenta):<br>
+       · Vacaciones: <b>${b.carry.vac}h</b> (${(b.carry.vac/8).toFixed(1)}d)<br>
+       · Libre disposición: <b>${b.carry.ld}h</b> (${(b.carry.ld/8).toFixed(1)}d)<br>
+       · Bolsa libre (LH): <b>${b.carry.lh}h</b> (${(b.carry.lh/8).toFixed(1)}d)<br>
+       = <b>${(b.carry.vac+b.carry.ld+b.carry.lh).toFixed(1)}h</b>${b.lhOverridden?' <i>(inicial editado a mano)</i>':''}<br>
+       <span style="color:var(--text3)">Vacaciones (168h) y L. disposición (64h) empiezan de cero cada año.</span>
+     </div>`:'',
+     extra:[
+       {l:'Extra ×1.5',v:b.genE.toFixed(1)+'h'},
+       {l:'Festivo ×1.75',v:b.genF.toFixed(1)+'h'},
+       b.genVacFest>0?{l:'VAC en festivo (convenio)',v:'+'+b.genVacFest.toFixed(0)+'h'}:null,
+       {l:'H. libres en turno',v:'-'+b.lhU.toFixed(1)+'h (incluidas)'},
+     ].filter(Boolean)},
+    {t:'HORAS MÉDICO',ini:null,used:b.hmU,saldo:null,c:'#ff6a6a',f:null,noEdit:true,
+     desc:'Horas de médico dentro del turno.'},
+    {t:'DÍAS DE BAJA',ini:null,used:b.bjDias,saldo:null,c:'#ff4d6a',f:null,noEdit:true,
+     desc:'Días con ocupación BJ registrados.'},
+    {t:'DÍAS DE PERMISO',ini:null,used:b.perDias,saldo:null,c:'#ffd166',f:null,noEdit:true,
+     desc:'Días con ocupación PER registrados.'},
+  ];
+  return cards.map(c=>{
+    if(c.noEdit){
+      const isHours=c.t==='HORAS MÉDICO';
+      const valLabel=isHours?c.used.toFixed(1)+'h':c.used+'d';
+      return`<div class="bolsa-card">
+        <div class="bc-title" style="color:${c.c}">${c.t}</div>
+        <div class="bc-row" style="margin-top:8px">
+          <span class="bc-label">Acumulado</span>
+          <span class="bc-val" style="color:${c.c};font-size:16px;font-weight:900">${valLabel}</span>
+        </div>
+        <div style="font-size:9px;color:var(--text3);margin-top:6px">${c.desc||''}</div>
+      </div>`;
+    }
+    const pct=c.ini>0?Math.max(0,Math.min(100,(c.saldo/c.ini)*100)):0;
+    const cls=c.saldo>c.ini*.3?'g':c.saldo>0?'w':'r';
+    // FDI muestra días; normal muestra horas
+    const fdi=c.fdi;
+    const iniDisp=fdi?(c.ini).toFixed(2)+'d':(c.ini)+'h / '+(c.ini/8).toFixed(0)+'d';
+    const usedDisp=fdi?(c.vacU||c.ldU||0).toFixed(2)+'d':(c.used||0).toFixed(0)+'h / '+((c.used||0)/8).toFixed(1)+'d';
+    const saldoDisp=fdi?(c.saldo).toFixed(2)+'d':(c.saldo).toFixed(1)+'h / '+(c.saldo/8).toFixed(1)+'d';
+    // Para FDI el editBolsa edita el saldo arrastrado
+    const iniTooltip=fdi?'Saldo arrastrado año anterior (editable)':'Inicial';
+    return`<div class="bolsa-card">
+      <div class="bc-title">${c.t}${fdi?' <span style="font-size:8px;color:var(--orange);background:var(--orange)22;border-radius:3px;padding:1px 4px">FDI</span>':''}</div>
+      <div class="bc-row"><span class="bc-label">${iniTooltip}</span>
+        <span class="bc-val">${iniDisp}
+          <span class="bc-edit" onclick="editBolsa('${wId}','${c.f}')">✏️</span></span></div>
+      <div class="bc-row"><span class="bc-label">Gastado</span>
+        <span class="bc-val">${usedDisp}</span></div>
+      ${(c.extra||[]).map(e=>`<div class="bc-row">
+        <span class="bc-label">${e.l}</span>
+        <span class="bc-val" style="color:var(--green)">${e.v}</span></div>`).join('')}
+      <div class="bc-row" style="margin-top:6px;border-top:1px solid var(--border);padding-top:5px">
+        <span class="bc-label" style="font-weight:700">SALDO</span>
+        <span class="bc-val ${cls}">${saldoDisp}</span></div>
+      <div class="bc-bar"><div class="bc-fill" style="width:${pct}%;background:${c.c}"></div></div>
+      ${c.note||''}
+    </div>`;
+  }).join('');
+}
+
+function renderMonthsGrid(){
+  const today=ds(new Date());
+  let html='';
+  for(let mi=0;mi<12;mi++){
+    const first=new Date(selYear,mi,1);
+    const last=new Date(selYear,mi+1,0);
+    const startDow=(first.getDay()+6)%7;
+    html+=`<div class="month-cal">
+      <div class="month-header">
+        <span>${MONTHS[mi]}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">${last.getDate()} días</span>
+      </div>
+      <div class="mcal-grid">
+        ${DAYS_S.map(d=>`<div class="mcal-dh">${d[0]}</div>`).join('')}
+        ${Array(startDow).fill('<div class="mcal-day empty"></div>').join('')}
+        ${Array.from({length:last.getDate()},(_,i)=>{
+          const day=i+1;
+          const d=new Date(selYear,mi,day);
+          const dsStr=ds(d);
+          const ocup=effectiveOcup(selW,dsStr);
+          const bg=OCUP_COLORS[ocup]||'#1a1a24';
+          const libre=AUSENCIAS.has(ocup);
+          const isFest=FESTIVOS.has(dsStr);
+          const isRS=rangeStart===dsStr;
+          const isRE=rangeEnd===dsStr;
+          const inR=rangeStart&&rangeEnd&&dsStr>=rangeStart&&dsStr<=rangeEnd;
+          const isSelDay=selectedDays.has(dsStr);
+          const cls=[
+            isSelDay?'sel-day':isRS?'range-start':isRE?'range-end':inR?'in-range':'',
+            dsStr===today?'today-d':'',
+          ].filter(Boolean).join(' ');
+          const dayD3=getDayData(selW,dsStr);const w3=workers.find(x=>x.id===selW);const contractOvr=dayD3.contract&&dayD3.contract!==w3?.contract;
+          // Ausencias también tienen color propio
+          const isAus=AUSENCIAS.has(ocup)&&ocup!=='LIBRE';
+          const isAlta=ocup==='ALTA';
+          const isNT=ocup==='NT';
+          const numCol=isFest?'#ff6eb4':isAlta?'#0ea5e9':isNT?'#3a3a4a':isAus?bg:libre?'var(--text3)':'var(--text2)';
+          // Franjas de horas parciales (solo si no es ausencia completa)
+          const hasHmed=!isAus&&!libre&&dayD3.hmed>0;
+          const hasHlh=!isAus&&!libre&&dayD3.hlh>0;
+          const hasFac=!!dayD3.fac;
+          const bars=(hasHmed||hasHlh||hasFac)?`<div class="mcd-bars">
+            ${hasFac?`<div class="mcd-bar-fac" title="Marcado para facturar"></div>`:''}
+            ${hasHlh?`<div class="mcd-bar-lh" title="${dayD3.hlh}h libres"></div>`:''}
+            ${hasHmed?`<div class="mcd-bar-hm" title="${dayD3.hmed}h médico"></div>`:''}
+          </div>`:''
+          +`${hasFac?'<div class="mcd-fac-dot">💶</div>':''}`;
+          // Indicador de marcas/extras en el día
+          // hasMarks: solo marcas manuales relevantes (no PWE/FT/FS que son automáticas)
+          const _tkDowCal=localDay(dsStr);
+          const _tkAutoCal=!!(workers.find(x=>x.id===selW)?.weekType?.[_tkDowCal]?.tk)&&!libre;
+          const hasMarks=!!(dayD3.je||dayD3.pc||dayD3.hmt||dayD3.fac||dayD3.tk||_tkAutoCal);
+          const hexDay = (()=>{
+            const h=effectiveHours(selW,dsStr);
+            if(!h||!h.in||!h.out) return 0;
+            const net=(t2min(h.out)-t2min(h.in)-(h.brk||0))/60;
+            const base=contractBase(selW,dsStr);
+            return Math.max(0, Math.round((net-base)*10)/10);
+          })();
+          const hasHexAuto = hexDay > 0;
+          const tip=(hasHmed||hasHlh||hasMarks||hasHexAuto)?`<div class="mcd-tip">
+            ${hasHlh?`<span style="color:#ffcc4d">${dayD3.hlh}L</span>`:''}
+            ${hasHmed?`<span style="color:#ff4d6a">${dayD3.hmed}🏥</span>`:''}
+            ${hasHexAuto?`<span style="color:#ff6a6a;font-size:6px">${hexDay}H+</span>`:''}
+            ${hasMarks&&!hasHmed&&!hasHlh&&!hasHexAuto?`<span style="color:var(--accent);font-size:7px">●</span>`:''}
+          </div>`:'';
+          return`<div class="mcal-day ${cls}"
+            style="background:${isAus?bg+'22':libre?'var(--surface2)':bg+'18'}"
+            onclick="handleDayClick('${dsStr}',event)"
+            ondblclick="event.stopPropagation();openModal('${selW}','${dsStr}')"
+            title="Click: rango · Doble click: editar · ${dsStr}${isFest?' — '+FESTIVO_NAMES[dsStr]:''}${hasHmed?' · '+dayD3.hmed+'h médico':''}${hasHlh?' · '+dayD3.hlh+'h libres':''}">
+            <div class="mcd-num" style="color:${numCol}">${day}${isFest?'·':''}${contractOvr?'<span style="font-size:6px;background:#ff8c42;color:#000;border-radius:2px;padding:0 2px;margin-left:2px">'+dayD3.contract+'</span>':''}</div>
+            <div class="mcd-ocup" style="background:${(isAus||!libre)?bg+'44':'transparent'};color:${(isAus||!libre)?bg:'var(--text3)'}">${(isAus||!libre)?ocup:''}</div>
+            ${bars}${tip}
+          </div>`;
+        }).join('')}
+      </div></div>`;
+  }
+  const mg=document.getElementById('monthsGrid');
+  if(mg) mg.innerHTML=html;
+}
+
+// ════════════════════════════════════════════════════════
+// RANGE SELECTION
+// ════════════════════════════════════════════════════════
+let _lastDayClick={ds:null,t:0};
+function handleDayClick(dsStr, e){
+  e.preventDefault();
+  // Doble click: se detecta aquí porque el grid se redibuja en cada click y el evento dblclick del navegador se pierde
+  const now=Date.now();
+  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&_lastDayClick.ds===dsStr&&now-_lastDayClick.t<450){
+    _lastDayClick={ds:null,t:0};
+    openModal(selW,dsStr);
+    return;
+  }
+  _lastDayClick={ds:dsStr,t:now};
+  if(e.ctrlKey||e.metaKey){
+    // Ctrl+Click: días salteados
+    selectedDays.has(dsStr)?selectedDays.delete(dsStr):selectedDays.add(dsStr);
+    rangeStart=null; rangeEnd=null;
+    if(selectedDays.size>0) showApplyRow();
+    else{ const r=document.getElementById('applyRow'); if(r) r.style.display='none'; }
+    updateRangeInfo(); renderMonthsGrid(); return;
+  }
+  selectedDays.clear();
+  // Click en el mismo día ya seleccionado → cancelar selección
+  if(rangeStart===dsStr && !rangeEnd){
+    cancelRange(); return;
+  }
+  if(!rangeStart||(rangeStart&&rangeEnd)){
+    rangeStart=dsStr; rangeEnd=null;
+    updateRangeInfo(); showApplyRow();
+  } else if(e.shiftKey){
+    if(dsStr<rangeStart){rangeEnd=rangeStart;rangeStart=dsStr;}
+    else rangeEnd=dsStr;
+    updateRangeInfo();
+  } else {
+    // Click normal en otro día sin Shift → nuevo inicio de rango
+    rangeStart=dsStr; rangeEnd=null;
+    updateRangeInfo(); showApplyRow();
+  }
+  renderMonthsGrid();
+}
+function updateRangeInfo(){
+  const el=document.getElementById('rangeInfo'); if(!el) return;
+  if(selectedDays.size>0){ el.textContent=`📅 ${selectedDays.size} día${selectedDays.size>1?'s':''} seleccionado${selectedDays.size>1?'s':''} (Ctrl+Click para añadir/quitar)`; return; }
+  if(!rangeStart){ el.textContent='Click: seleccionar · Shift+Click: rango · Ctrl+Click: días salteados · Doble click: editar'; return; }
+  if(!rangeEnd){ el.textContent=`📅 ${rangeStart} · Shift+Click para extender`; return; }
+  const d1=new Date(rangeStart),d2=new Date(rangeEnd);
+  const diff=Math.round((d2-d1)/(1000*86400))+1;
+  el.textContent=`📅 ${rangeStart} → ${rangeEnd} (${diff} días)`;
+}
+function showApplyRow(){
+  const row=document.getElementById('applyRow');
+  if(row) row.style.display='flex';
+}
+function toggleApplyMark(m){
+  const el=document.getElementById('applyMk-'+m);
+  if(!el) return;
+  const isOn=el.classList.contains('on');
+  el.className='mk'+(isOn?'':' on');
+}
+
+function toggleApplyFac(){
+  applyFac=!applyFac;
+  const btn=document.getElementById('applyFacBtn');
+  if(!btn) return;
+  if(applyFac){
+    btn.style.border='2px solid #ffd166';
+    btn.style.background='rgba(255,209,102,.18)';
+    btn.style.color='#ffd166';
+    btn.style.boxShadow='0 0 8px rgba(255,209,102,.3)';
+    btn.innerHTML='&#x1F4B6; FAC ✓';
+  } else {
+    btn.style.border='2px dashed #554400';
+    btn.style.background='var(--surface2)';
+    btn.style.color='#887700';
+    btn.style.boxShadow='none';
+    btn.innerHTML='&#x1F4B6; FAC';
+  }
+}
+
+function applyRange(){
+  const ocup=document.getElementById('applyOcup')?.value||null;
+  const turno=document.getElementById('applyTurno')?.value||null;
+  const inVal=document.getElementById('applyIn')?.value||null;
+  const outVal=document.getElementById('applyOut')?.value||null;
+  const lc=document.getElementById('applyLc')?.value||null;
+  const mot=document.getElementById('applyMot')?.value||null;
+  const prod=document.getElementById('applyProd')?.value||null;
+  const marks={};
+  ['JE','FT','FS','PC','PWE','HMT','TK'].forEach(m=>{
+    const el=document.getElementById('applyMk-'+m);
+    if(el&&el.classList.contains('on')) marks[m.toLowerCase()]=true;
+  });
+  const hasAny=ocup||turno||inVal||outVal||applyFac||lc||mot||prod||Object.keys(marks).length;
+  if(!hasAny){ alert('Selecciona al menos una opción.'); return; }
+  let days=[];
+  if(selectedDays.size>0){
+    days=[...selectedDays];
+  } else {
+    if(!rangeStart) return;
+    const endDs=rangeEnd||rangeStart;
+    const d=new Date(rangeStart),end=new Date(endDs);
+    while(d<=end){ days.push(ds(d)); d.setDate(d.getDate()+1); }
+  }
+  days.forEach(dsStr=>{
+    if(!calData[selW]) calData[selW]={};
+    if(!calData[selW][dsStr]) calData[selW][dsStr]={};
+    if(ocup) calData[selW][dsStr].ocup=ocup;
+    if(turno) calData[selW][dsStr].turno=turno;
+    if(inVal) calData[selW][dsStr].in=inVal;
+    if(outVal) calData[selW][dsStr].out=outVal;
+    if(lc) calData[selW][dsStr].lc=lc;
+    if(mot) calData[selW][dsStr].mot=mot;
+    if(prod) calData[selW][dsStr].prod=prod;
+    if(applyFac) calData[selW][dsStr].fac=true;
+    Object.assign(calData[selW][dsStr],marks);
+  });
+  syncSave(); cancelRange(); renderWorker();
+}
+function clearRange(){
+  let days=[];
+  if(selectedDays.size>0){
+    days=[...selectedDays];
+  } else {
+    if(!rangeStart) return;
+    const endDs=rangeEnd||rangeStart;
+    const d=new Date(rangeStart),end=new Date(endDs);
+    while(d<=end){ days.push(ds(d)); d.setDate(d.getDate()+1); }
+  }
+  days.forEach(dsStr=>{
+    if(calData[selW]&&calData[selW][dsStr]) delete calData[selW][dsStr];
+    if(rfData[selW]&&rfData[selW][dsStr]) delete rfData[selW][dsStr];
+  });
+  syncSave(); cancelRange(); renderWorker();
+}
+function cancelRange(){
+  rangeStart=null; rangeEnd=null;
+  applyFac=false;
+  selectedDays.clear();
+  ['JE','FT','FS','PC','PWE','HMT'].forEach(m=>{
+    const el=document.getElementById('applyMk-'+m);
+    if(el) el.className='mk';
+  });
+  ['applyLc','applyMot','applyProd'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  selectedDays.clear();
+  const row=document.getElementById('applyRow');
+  if(row) row.style.display='none';
+  // Reset marcas
+  ['JE','FT','FS','PC','PWE','HMT'].forEach(m=>{
+    const el=document.getElementById('applyMk-'+m);
+    if(el) el.className='mk';
+  });
+  // Reset selects
+  ['applyLc','applyMot','applyProd'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  // Reset FAC button visual
+  const facBtn=document.getElementById('applyFacBtn');
+  if(facBtn){
+    facBtn.style.border='2px dashed #554400';
+    facBtn.style.background='var(--surface2)';
+    facBtn.style.color='#887700';
+    facBtn.style.boxShadow='none';
+    facBtn.innerHTML='&#x1F4B6; FAC';
+  }
+  updateRangeInfo();
+  renderMonthsGrid();
+}
+
+// ════════════════════════════════════════════════════════
+// WEEK TYPE UPDATES
+// ════════════════════════════════════════════════════════
+function updateWT(wId, dow, field, val){
+  const w=workers.find(x=>x.id===wId); if(!w) return;
+  if(!w.weekType[dow]) w.weekType[dow]={ocup:'',turno:'',in:'',out:'',brk:0};
+  w.weekType[dow][field]=field==='brk'?parseInt(val)||0:val;
+  const wt=w.weekType[dow];
+  if(!wt.ocup&&!wt.turno&&!wt.in&&!wt.out&&!wt.tk) w.weekType[dow]=null;
+  syncSave();
+}
+function toggleWT_TK(wId, dow){
+  const w=workers.find(x=>x.id===wId); if(!w) return;
+  if(!w.weekType[dow]) w.weekType[dow]={ocup:'',turno:'',in:'',out:'',brk:0};
+  w.weekType[dow].tk=!w.weekType[dow].tk;
+  syncSave();
+  renderWorker();
+}
+function setContract(c){
+  const w=workers.find(x=>x.id===selW); if(!w) return;
+  w.contract=c; syncSave(); renderSidebar(); renderWorker();
+}
+function editBolsa(wId,field){
+  if(!bolsas[wId]) bolsas[wId]={vacIni:168,ldIni:64,lhIni:0};
+  let b;
+  if(selYear===2026){
+    b=bolsas[wId];
+  } else {
+    if(!bolsas[wId].y2027ov) bolsas[wId].y2027ov={};
+    b=bolsas[wId].y2027ov;
+  }
+  const cur=selYear===2026?(b[field]||0):(getBolsaYear(wId)[field]||0);
+  const v=prompt('Horas iniciales para '+field+(selYear===2027?' (2027)':'')+':', cur);
+  if(v!==null&&!isNaN(parseFloat(v))){
+    b[field]=parseFloat(v);
+    syncSave(); renderWorker();
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════════════
+function openModal(wId,dsStr){
+  mCtx={wId,ds:dsStr};
+  const d=getDayData(wId,dsStr);       // datos manuales guardados
+  const w=workers.find(x=>x.id===wId);
+  const date=new Date(...dsStr.split("-").map((x,i)=>i===1?x-1:+x));
+  const isFest=FESTIVOS.has(dsStr);
+
+  // Valores efectivos del día (semana tipo + festivos como fallback)
+  const effOcup  = effectiveOcup(wId,dsStr);
+  const effTurno = effectiveTurno(wId,dsStr);
+  const effHours = effectiveHours(wId,dsStr);
+
+  // Mostrar si el valor viene de semana tipo (para que el usuario sepa)
+  const fromWT = !d.ocup && !d.turno && !d.in;
+  const subExtra = fromWT ? ' · semana tipo' : d.ocup ? ' · modificado' : '';
+
+  document.getElementById('mTitle').textContent=w.name;
+  document.getElementById('mSub').textContent=
+    `${DAYS_S[(localDay(mCtx.ds))]} ${date.getDate()} ${MONTHS[date.getMonth()]} ${selYear}${isFest?' · 🔴 '+FESTIVO_NAMES[dsStr]:''}${subExtra}`;
+
+  // Si hay dato manual → usarlo; si no → mostrar el efectivo como placeholder/valor
+  document.getElementById('mOcup').value   = d.ocup  || (effOcup!=='LIBRE'?effOcup:'');
+  document.getElementById('mTurno').value  = d.turno || effTurno || '';
+  document.getElementById('mContract').value = d.contract || '';
+  document.getElementById('mLC').value     = d.lc    || '';
+  document.getElementById('mIn').value     = d.in    || (effHours?effHours.in:'');
+  document.getElementById('mOut').value    = d.out   || (effHours?effHours.out:'');
+  document.getElementById('mBreak').value  = d.brk   || (effHours?effHours.brk||'':'');
+  // Calcular horas extra automáticas: (OUT-IN-brk)/60 - 8h base
+  let autoHex = 0;
+  if(effHours && effHours.in && effHours.out){
+    const netH = (t2min(effHours.out) - t2min(effHours.in) - (effHours.brk||0)) / 60;
+    const baseH = contractBase(wId, dsStr);
+    autoHex = Math.max(0, Math.round((netH - baseH) * 10) / 10);
+  }
+  // Si hay valor manual guardado → usarlo; sino mostrar el calculado automáticamente
+  document.getElementById('mHex').value = d.hex!==undefined&&d.hex!==null ? d.hex : (autoHex > 0 ? autoHex : '');
+  document.getElementById('mHmed').value   = d.hmed  || '';
+  document.getElementById('mHlh').value    = d.hlh   || '';
+  document.getElementById('mMot').value    = d.mot   || '';
+  document.getElementById('mProd').value   = d.prod  || '';
+  // FT auto si festivo trabajado, PWE auto si fin de semana trabajado
+  const _effOcup=effectiveOcup(wId,dsStr);
+  const _working=_effOcup && !AUSENCIAS.has(_effOcup);
+  const _dow=localDay(dsStr);
+  const _isFestEsp=FESTIVOS_ESP.has(dsStr);
+  const _isFest=FESTIVOS.has(dsStr)&&!_isFestEsp; // festivo normal (no especial)
+  const _autoFT=_isFest&&_working;
+  const _autoFS=_isFestEsp&&_working;
+  const _autoWE=(_dow>=5)&&_working;
+  // Auto-FAC para FDI: si es FDI y trabaja ese día → FAC automático
+  const _autoFAC = w.contract==='FDI' && _working;
+  // Auto-TK desde semana tipo
+  const _dow2=localDay(dsStr);
+  const _autoTK = !!(w?.weekType?.[_dow2]?.tk) && _working;
+  mMarks={
+    PC:!!d.pc,
+    JE:!!d.je,
+    FT:!!(d.ft||_autoFT),
+    TK:!!(d.tk||_autoTK),
+    FS:!!(d.fs||_autoFS),
+    PWE:!!(d.pwe||_autoWE),
+    HMT:!!d.hmt,
+    FAC:!!(d.fac||_autoFAC),
+  };
+  ['PC','JE','FT','TK','FS','PWE','HMT'].forEach(m=>{
+    document.getElementById('mk-'+m).className='mk'+(mMarks[m]?' on':'');
+  });
+  document.getElementById('mk-FAC').className='mk-fac-btn'+(mMarks.FAC?' on':'');
+
+  // Indicador visual: si viene de semana tipo, mostrar nota en el modal
+  const noteEl=document.getElementById('mWeekTypeNote');
+  if(noteEl) noteEl.style.display=fromWT&&effOcup!=='LIBRE'?'block':'none';
+
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open');mCtx=null;}
+function toggleMk(m){
+  mMarks[m]=!mMarks[m];
+  const el=document.getElementById('mk-'+m);
+  if(m==='FAC') el.className='mk-fac-btn'+(mMarks[m]?' on':'');
+  else el.className='mk'+(mMarks[m]?' on':'');
+}
+function saveDay(){
+  if(!mCtx) return;
+  if(!calData[mCtx.wId]) calData[mCtx.wId]={};
+  const dsStr=mCtx.ds;
+  const ocup=document.getElementById('mOcup').value||null;
+
+  // Auto FT/FS según tipo de festivo
+  const effOcup=ocup||effectiveOcup(mCtx.wId,dsStr);
+  const _isFestEsp2=FESTIVOS_ESP.has(dsStr);
+  const autoFT = FESTIVOS.has(dsStr) && !_isFestEsp2 && effOcup && !AUSENCIAS.has(effOcup);
+  const autoFS = _isFestEsp2 && effOcup && !AUSENCIAS.has(effOcup);
+
+  // Auto PWE: si es sábado o domingo y tiene ocupación
+  const dow=localDay(dsStr);
+  const autoWE = (dow>=5) && effOcup && !AUSENCIAS.has(effOcup);
+
+  const e={
+    ocup,
+    turno:document.getElementById('mTurno').value||null,
+    contract:document.getElementById('mContract').value||null,
+    lc:document.getElementById('mLC').value||null,
+    in:document.getElementById('mIn').value||null,
+    out:document.getElementById('mOut').value||null,
+    brk:parseInt(document.getElementById('mBreak').value)||null,
+    hex:parseFloat(document.getElementById('mHex').value)||null,
+    hmed:parseFloat(document.getElementById('mHmed').value)||null,
+    hlh:parseFloat(document.getElementById('mHlh').value)||null,
+    mot:document.getElementById('mMot').value||null,
+    prod:document.getElementById('mProd').value||null,
+    pc:mMarks.PC||null,
+    je:mMarks.JE||null,
+    ft:(autoFT||mMarks.FT)||null,
+    tk:(mMarks.TK||(workers.find(x=>x.id===mCtx.wId)?.weekType?.[localDay(dsStr)]?.tk&&effOcup&&!AUSENCIAS.has(effOcup)))||null,
+    fs:(autoFS||mMarks.FS)||null,
+    pwe:(autoWE||mMarks.PWE)||null,
+    hmt:mMarks.HMT||null,
+    fac:(mMarks.FAC||(workers.find(x=>x.id===mCtx.wId)?.contract==='FDI'&&effOcup&&!AUSENCIAS.has(effOcup)))||null,
+  };
+  Object.keys(e).forEach(k=>{if(!e[k])delete e[k]});
+  if(Object.keys(e).length) calData[mCtx.wId][dsStr]=e;
+  else delete calData[mCtx.wId][dsStr];
+  syncSave(); closeModal(); renderAll();
+}
+function clearDay(){
+  if(!mCtx) return;
+  if(calData[mCtx.wId]) delete calData[mCtx.wId][mCtx.ds];
+  syncSave(); closeModal(); renderAll();
+}
+
+// ════════════════════════════════════════════════════════
+// EXPORTAR
+// ════════════════════════════════════════════════════════
+let expTab='individual';
+function switchExpTab(tab){
+  expTab=tab;
+  document.getElementById('expCtrl-individual').style.display=tab==='individual'?'flex':'none';
+  document.getElementById('expCtrl-team').style.display=tab==='team'?'flex':'none';
+  document.getElementById('expTab-individual').style.cssText=tab==='individual'?'background:var(--accent);color:#fff;border-color:var(--accent)':'';
+  document.getElementById('expTab-team').style.cssText=tab==='team'?'background:var(--accent);color:#fff;border-color:var(--accent)':'';
+  if(tab==='individual') renderExport();
+  else renderTeamExport();
+}
+function buildExportSelects(){
+  document.getElementById('expW').innerHTML=workers.filter(w=>!w.baja).map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+  document.getElementById('expM').innerHTML=
+    `<option value="-1">Año completo ${selYear}</option>`+
+    MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  // Team export month selector
+  document.getElementById('expTeamM').innerHTML=
+    MONTHS.map((m,i)=>`<option value="${i}">${m} ${selYear}</option>`).join('');
+  // Set default to current month
+  const cm=(new Date().getFullYear()===selYear)?new Date().getMonth():0;
+  document.getElementById('expTeamM').value=cm;
+  buildTeamWeekSelector();
+  document.getElementById('expTeamM').onchange=()=>{buildTeamWeekSelector();renderTeamExport();};
+}
+function buildTeamWeekSelector(){
+  const mi=parseInt(document.getElementById('expTeamM').value);
+  const sel=document.getElementById('expTeamW');
+  const prevVal=sel.value;
+  // Get all mondays in this month
+  const weeks=[];
+  let d=new Date(selYear,mi,1);
+  // Go to first monday of the month (or before)
+  const dow=(d.getDay()+6)%7;
+  if(dow>0) d=new Date(selYear,mi,1-dow);
+  while(d<=new Date(selYear,mi+1,0)){
+    const end=addD(d,6);
+    weeks.push({start:ds(d),end:ds(end),
+      label:`${d.getDate()}/${d.getMonth()+1} — ${end.getDate()}/${end.getMonth()+1}`});
+    d=addD(d,7);
+  }
+  sel.innerHTML=weeks.map((w,i)=>`<option value="${i}">${w.label}</option>`).join('');
+  // Restore selection if possible
+  if(prevVal&&prevVal<weeks.length) sel.value=prevVal;
+}
+
+
+function renderTeamExport(){
+  const mi=parseInt(document.getElementById('expTeamM').value);
+  const wi=parseInt(document.getElementById('expTeamW').value);
+  const weeks=[];
+  let d=new Date(selYear,mi,1);
+  const dow=(d.getDay()+6)%7;
+  if(dow>0) d=new Date(selYear,mi,1-dow);
+  while(d<=new Date(selYear,mi+1,0)){weeks.push(ds(d));d=addD(d,7);}
+  if(wi>=weeks.length){document.getElementById('exportPreview').innerHTML='';return;}
+  const wsd=weeks[wi];
+  const weekDays=Array.from({length:7},(_,i)=>{
+    const[y,m,dd]=wsd.split('-').map(Number);
+    return{date:new Date(y,m-1,dd+i),dsStr:ds(new Date(y,m-1,dd+i))};
+  });
+  const activeW=workers.filter(w=>weekDays.some(({dsStr})=>isWorking(w.id,dsStr)));
+  const showW=activeW.length>0?activeW:workers.filter(w=>!w.baja&&w.contract!=='FDI');
+  const d0=weekDays[0].date,d6=weekDays[6].date;
+  const fmtShort=x=>x.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'});
+  const DAYS_ES2=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+
+  document.getElementById('printArea').dataset.filename=
+    'Planning_'+fmtShort(d0).replace('/','.')+
+    '_al_'+fmtShort(d6).replace('/','.')+'_'+selYear;
+
+  const css=`
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+    .wrap{font-family:'Inter',sans-serif;background:#0d0e1a;padding:14px;color:#eef}
+
+    .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .hdr-logo{font-size:18px;font-weight:900;color:#fff;letter-spacing:-0.5px}
+    .hdr-logo em{color:#4f7cff;font-style:normal}
+    .hdr-mid{text-align:center}
+    .hdr-title{font-size:7px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#556}
+    .hdr-dates{font-size:14px;font-weight:800;color:#fff;letter-spacing:-.5px;margin-top:2px}
+    .hdr-right{text-align:right;font-size:7px;color:#445;letter-spacing:.5px}
+    .hdr-badge{font-size:9px;font-weight:800;color:#4f7cff;letter-spacing:2px}
+
+    .tbl-wrap{border:3px solid #3a3d60;border-radius:8px;overflow:hidden}
+    .tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+    .t-corner{width:88px;padding:6px 8px;background:#13141f;
+      border-bottom:1px solid #2a2b40;border-right:1px solid #2a2b40;
+      font-size:6px;font-weight:700;letter-spacing:2px;color:#334;vertical-align:bottom}
+
+    .t-dh{text-align:center;padding:5px 2px;background:#13141f;
+      border-bottom:1px solid #2a2b40;border-right:1px solid #1e1f30}
+    .t-dh.we{background:#141428}
+    .t-dh.fe{background:#1f1414}
+    .t-dn{font-size:22px;font-weight:900;line-height:1;display:block;color:#dde;letter-spacing:-1.5px}
+    .t-dh.we .t-dn{color:#7788ff}
+    .t-dh.fe .t-dn{color:#ff6655}
+    .t-dd{font-size:6px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+      display:block;margin-top:2px;color:#445}
+    .t-dh.we .t-dd{color:#5566bb}
+    .t-dh.fe .t-dd{color:#993322}
+
+    .t-nm{padding:0 6px 0 0;background:#11121c;vertical-align:middle;
+      border-right:1px solid #2a2b40;border-bottom:1px solid #1a1b28}
+    .t-nmi{display:flex;align-items:center;gap:0;height:100%}
+    .t-nmbar{width:3px;height:100%;min-height:40px;border-radius:0;flex-shrink:0}
+    .t-nmc{padding:4px 6px}
+    .t-name{font-size:13px;font-weight:900;color:#fff;display:block;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.5px;line-height:1.1}
+    .t-id{font-size:7px;color:#7788aa;font-weight:500;letter-spacing:.3px;
+      display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .t-c{vertical-align:middle;text-align:center;
+      border-right:1px solid #1a1b28;border-bottom:1px solid #1a1b28;
+      background:#0f1018;padding:3px 2px;height:42px;position:relative}
+    .t-c.we{background:#0e0e20}
+    .t-c.fe{background:#1a0e0e}
+
+    .t-in{display:flex;align-items:center;justify-content:center;gap:3px}
+    .t-oc{font-size:6.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+      border-radius:2px;padding:1px 4px;border:1px solid currentColor;white-space:nowrap}
+    .t-tu{font-size:15px;font-weight:900;letter-spacing:-1px;line-height:1}
+    .t-hr{font-size:7px;font-family:'DM Mono',monospace;color:#8899bb;font-weight:500;
+      display:block;text-align:center;margin-top:1px;letter-spacing:.3px}
+    .t-aus{font-size:7px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.5}
+    .t-fest{font-size:6.5px;font-weight:700;color:#cc5533;letter-spacing:.5px;text-transform:uppercase}
+    .t-fac{position:absolute;top:1px;right:2px;font-size:6px;opacity:.5}
+
+    @media print{
+      @page{size:A4 landscape;margin:5mm}
+      html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+      .wrap{padding:4px;background:#fff!important;color:#000!important;height:auto!important}
+      .hdr{background:#0b0c1a!important}
+      .hdr-logo,.hdr-dates,.hdr-badge{color:#fff!important}
+      .tbl-wrap{border:3px solid #3344aa!important;border-radius:6px!important;overflow:hidden!important}
+      .t-corner{background:#f0f2f8!important;border-color:#c8cce0!important}
+      .t-dh{background:#f0f2f8!important;border-color:#c8cce0!important}
+      .t-dh.we{background:#e8eaff!important}
+      .t-dh.fe{background:#fff0ee!important}
+      .t-dn{color:#111!important}
+      .t-dh.we .t-dn{color:#3344cc!important}
+      .t-dh.fe .t-dn{color:#cc2211!important}
+      .t-dd{color:#667!important}
+      .t-dh.we .t-dd{color:#5566cc!important}
+      .t-dh.fe .t-dd{color:#cc3322!important}
+      .t-nm{background:#f5f7fc!important;border-color:#d0d4e8!important}
+      .t-name{color:#111!important;font-size:13px!important}
+      .t-id{color:#556!important}
+      .t-c{background:#ffffff!important;border-color:#e0e4f0!important}
+      .t-c.we{background:#f5f5ff!important}
+      .t-c.fe{background:#fff8f5!important}
+      .t-hr{color:#445!important;font-size:7px!important}
+      .t-aus{color:#778!important;opacity:1!important}
+      .t-fest{color:#cc4411!important}
+      .t-tu{color:inherit!important}
+    }
+  `;
+
+  const dateRange=`${d0.getDate()} ${['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][d0.getMonth()]} → ${d6.getDate()} ${['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][d6.getMonth()]} ${d6.getFullYear()}`;
+
+  let html=`<style>${css}</style><div class="wrap">
+  <div class="hdr">
+    <div class="hdr-logo">TURNOS<em>EXPLO</em></div>
+    <div class="hdr-mid">
+      <div class="hdr-title">Planning semanal — Equipo</div>
+      <div class="hdr-dates">${dateRange}</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge">${selYear}</div>
+      <div style="margin-top:3px">Generado: ${new Date().toLocaleDateString('es-ES')}</div>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr>
+    <th class="t-corner">TRABAJADOR</th>`;
+
+  weekDays.forEach(({date,dsStr},i)=>{
+    const isFe=FESTIVOS.has(dsStr),isWE=i>=5;
+    html+=`<th class="t-dh${isWE?' we':''}${isFe?' fe':''}">
+      <span class="t-dn">${date.getDate()}</span>
+      <span class="t-dd">${DAYS_ES2[i]}</span>
+    </th>`;
+  });
+  html+='</tr></thead><tbody>';
+
+  showW.forEach(w=>{
+    html+=`<tr>
+      <td class="t-nm">
+        <div class="t-nmi">
+          <div class="t-nmbar" style="background:${w.color}"></div>
+          <div class="t-nmc">
+            <span class="t-name">${w.id}</span>
+            <span class="t-id">${w.name.split(' ').slice(0,2).join(' ')} · ${w.contract}</span>
+          </div>
+        </div>
+      </td>`;
+    weekDays.forEach(({dsStr},i)=>{
+      const dayManual=getDayData(w.id,dsStr);
+      const hasManual=!!(dayManual.ocup||dayManual.in);
+      const isFe=FESTIVOS.has(dsStr),isWE=i>=5;
+      const isFestNoWork=isFe&&!hasManual;
+      const ocup=effectiveOcup(w.id,dsStr);
+      const turno=effectiveTurno(w.id,dsStr);
+      const hours=isFestNoWork?null:effectiveHours(w.id,dsStr);
+      const libre=AUSENCIAS.has(ocup)||isFestNoWork;
+      const col=OCUP_COLORS[ocup]||'#666';
+      const fac=dayManual.fac?'<span class="t-fac">💶</span>':'';
+      html+=`<td class="t-c${isWE?' we':''}${isFe?' fe':''}">
+        ${fac}
+        ${libre
+          ? (isFestNoWork
+              ? `<span class="t-fest">FESTIVO</span>`
+              : ['VAC','BJ','PER'].includes(ocup)
+                ? `<span class="t-aus" style="color:${col}">${ocup}</span>`
+                : '') // LD, ALTA, LH, HM, NT → celda vacía en exportación
+          : `<div class="t-in">
+               <span class="t-oc" style="color:${col}">${ocup}</span>
+               <span class="t-tu" style="color:${col}">${turno||''}</span>
+             </div>
+             ${hours?`<span class="t-hr">${hours.in}–${hours.out}</span>`:''}`
+        }
+      </td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></div></div>';
+  document.getElementById('exportPreview').innerHTML=html;
+}
+
+
+function renderExport(){
+  const wId=document.getElementById('expW').value;
+  const mIdx=parseInt(document.getElementById('expM').value);
+  const w=workers.find(x=>x.id===wId);
+  const months=mIdx===-1?Array.from({length:12},(_,i)=>i):[mIdx];
+  let html=`<div class="ep-header">
+    <div class="ep-title">${w.name.toUpperCase()}</div>
+    <div class="ep-sub">Planning ${selYear} · ${w.id} · ${w.contract}${w.contract==='FDI'?' · Fijo Discontinuo Intermitente':''}</div>
+    <div class="ep-sub" style="font-size:10px;color:#888">Generado: ${new Date().toLocaleDateString('es-ES')}</div>
+  </div><div class="ep-months">`;
+  months.forEach(mi=>{
+    const first=new Date(selYear,mi,1),last=new Date(selYear,mi+1,0);
+    const startDow=(first.getDay()+6)%7;
+    html+=`<div><div class="ep-month-title">${MONTHS[mi]} ${selYear}</div>
+      <div class="ep-cal">
+        ${DAYS_S.map(d=>`<div class="ep-dh">${d}</div>`).join('')}
+        ${Array(startDow).fill('<div class="ep-day empty"></div>').join('')}
+        ${Array.from({length:last.getDate()},(_,i)=>{
+          const day=i+1,d=new Date(selYear,mi,day),dsStr=ds(d);
+          const isFest=FESTIVOS.has(dsStr),isWE=(d.getDay()+6)%7>=5;
+          const dayManual=getDayData(wId,dsStr);
+          const hasManual=!!(dayManual.ocup||dayManual.in);
+          const ocup=effectiveOcup(wId,dsStr),turno=effectiveTurno(wId,dsStr);
+          // Si es festivo y no hay datos manuales → LIBRE, sin horario
+          const isFestNoWork=isFest && !hasManual;
+          const hours=isFestNoWork?null:effectiveHours(wId,dsStr);
+          const bg=OCUP_COLORS[ocup]||'#eee';
+          const libre=AUSENCIAS.has(ocup)||isFestNoWork;
+          const ausLabel=ocup&&ocup!=='LIBRE'?ocup:'LIBRE';
+          return`<div class="ep-day${isFest?' fest-p':isWE?' we-p':''}">
+            <div class="ep-dn">${day}${isFest?' 🔴':''}</div>
+            <div class="ep-ocup" style="background:${bg}33;color:${bg}">${isFestNoWork?'':ocup&&ocup!=='LIBRE'?ocup:''}</div>
+            <div class="ep-h" style="color:${isFest?'#ff8c42':libre?bg:'inherit'}">
+              ${isFestNoWork?'FESTIVO':libre?ausLabel:hours?hours.in+'-'+hours.out:''}
+            </div>
+            ${turno&&!libre?`<div class="ep-h" style="color:#888">${turno}</div>`:''}
+          </div>`;
+        }).join('')}
+      </div></div>`;
+  });
+  html+='</div>';
+  document.getElementById('exportPreview').innerHTML=html;
+}
+
+function exportJPG(){
+  const preview=document.getElementById('exportPreview');
+  if(!preview||!preview.innerHTML.trim()){
+    alert('Genera primero el planning de equipo.');return;
+  }
+  if(typeof html2canvas==='undefined'){
+    alert('La librería de exportación no está disponible. Comprueba tu conexión a internet.');return;
+  }
+  const btn=event.target;
+  btn.textContent='⏳ Generando...';
+  btn.disabled=true;
+  // Fondo blanco explícito para que el JPG salga bien
+  html2canvas(preview,{
+    backgroundColor:'#ffffff',
+    scale:2, // doble resolución para que quede nítido
+    useCORS:true,
+    logging:false,
+  }).then(canvas=>{
+    const link=document.createElement('a');
+    const pa=document.getElementById('printArea');
+    const fname=(pa&&pa.dataset&&pa.dataset.filename)||'Planning_Semanal';
+    link.download=fname+'.jpg';
+    link.href=canvas.toDataURL('image/jpeg',0.95);
+    link.click();
+    btn.textContent='🖼 Guardar JPG';
+    btn.disabled=false;
+  }).catch(err=>{
+    console.error('html2canvas error:',err);
+    alert('Error al generar la imagen. Inténtalo de nuevo.');
+    btn.textContent='🖼 Guardar JPG';
+    btn.disabled=false;
+  });
+}
+
+function smartPrint(){
+  const pa=document.getElementById('printArea');
+  const fname=pa&&pa.dataset&&pa.dataset.filename?pa.dataset.filename:'Planning_2026';
+  const origTitle=document.title;
+  document.title=fname;
+
+  if(expTab==='individual'){
+    // Individual: imprimir directamente con los estilos ep-* de la página
+    window.print();
+    setTimeout(function(){ document.title=origTitle; },1000);
+    return;
+  }
+
+  // Equipo: abrir ventana nueva con fondo claro
+  const preview=document.getElementById('exportPreview');
+  if(!preview||!preview.innerHTML.trim()){alert('Genera primero el planning.');document.title=origTitle;return;}
+
+  const printWin=window.open('','_blank','width=1200,height=800');
+  if(!printWin){alert('Permite ventanas emergentes para imprimir.');document.title=origTitle;return;}
+  printWin.document.write('<html><head><meta charset="UTF-8">');
+  printWin.document.write('<style>');
+  printWin.document.write('@page{size:A4 landscape;margin:5mm}');
+  printWin.document.write('*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}');
+  printWin.document.write('body{margin:0;padding:0;background:#fff}');
+  printWin.document.write('.wrap{background:#fff!important;padding:4px}');
+  printWin.document.write('.hdr{background:#0b0c1a!important}');
+  printWin.document.write('.hdr-logo,.hdr-dates,.hdr-badge{color:#fff!important}');
+  printWin.document.write('.hdr-title,.hdr-right{color:#aab!important}');
+  printWin.document.write('.tbl-wrap{border:3px solid #3344aa!important;border-radius:6px;overflow:hidden}');
+  printWin.document.write('.t-corner,.t-dh{background:#f0f2f8!important;border-color:#c8cce0!important}');
+  printWin.document.write('.t-dh.we{background:#e8eaff!important}.t-dh.fe{background:#fff0ee!important}');
+  printWin.document.write('.t-dn{color:#111!important}.t-dh.we .t-dn{color:#3344cc!important}.t-dh.fe .t-dn{color:#cc2211!important}');
+  printWin.document.write('.t-dd{color:#667!important}.t-dh.we .t-dd{color:#5566cc!important}.t-dh.fe .t-dd{color:#993322!important}');
+  printWin.document.write('.t-nm{background:#f5f7fc!important;border-color:#d0d4e8!important}');
+  printWin.document.write('.t-name{color:#111!important;font-size:13px!important;font-weight:900!important}');
+  printWin.document.write('.t-id{color:#556!important}');
+  printWin.document.write('.t-c{background:#fff!important;border-color:#e0e4f0!important}');
+  printWin.document.write('.t-c.we{background:#f5f5ff!important}.t-c.fe{background:#fff8f5!important}');
+  printWin.document.write('.t-hr{color:#445!important;font-size:7px!important}');
+  printWin.document.write('.t-aus{color:#778!important;opacity:1!important}');
+  printWin.document.write('.t-fest{color:#cc4411!important}');
+  printWin.document.write('</style></head><body>');
+  printWin.document.write(preview.innerHTML);
+  printWin.document.write('</body></html>');
+  printWin.document.close();
+  printWin.focus();
+  setTimeout(function(){
+    printWin.print();
+    setTimeout(function(){ printWin.close(); },500);
+  },600);
+  document.title=origTitle;
+}
+
+function nav(v,btn){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  btn.classList.add('active');
+  if(v==='worker') renderWorker();
+  if(v==='export'){buildExportSelects();if(expTab==='team')renderTeamExport();else renderExport();}
+  if(v==='team') renderTeam();
+  if(v==='factura'){buildFacturaSelects();renderFactura();}
+}
+function changeWeek(n){
+  const newWs=addD(weekStart,n*7);
+  const yr=newWs.getFullYear();
+  // No permitir navegar fuera del año seleccionado
+  if(yr===selYear||(n>0&&newWs<=new Date(selYear,11,31))||(n<0&&newWs>=new Date(selYear,0,1))){
+    weekStart=newWs;
+  }
+  renderTeam();
+}
+function goToday(){weekStart=monday(new Date());renderTeam();}
+function selWorker(id){
+  selW=id; rangeStart=null; rangeEnd=null;
+  renderSidebar();
+  const av=document.querySelector('.view.active');
+  if(av?.id==='view-worker') renderWorker();
+}
+function renderAll(){
+  const av=document.querySelector('.view.active');
+  if(!av) return;
+  if(av.id==='view-team') renderTeam();
+  if(av.id==='view-worker') renderWorker();
+}
+
+// ════════════════════════════════════════════════════════
+// FACTURACIÓN
+// ════════════════════════════════════════════════════════
+
+function buildFacturaSelects(){
+  const sel=document.getElementById('facWorker');
+  sel.innerHTML='<option value="">Todos los trabajadores</option>'+
+    workers.filter(w=>!w.baja).map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+  // Default: current month
+  const now=new Date();
+  const y=selYear;
+  const mm=(now.getFullYear()===y)?now.getMonth():0;
+  const m=String(mm+1).padStart(2,'0');
+  const lastDay=new Date(y,mm+1,0).getDate();
+  document.getElementById('facFrom').value=y+'-'+m+'-01';
+  document.getElementById('facTo').value=y+'-'+m+'-'+String(lastDay).padStart(2,'0');
+}
+
+function clearFacturaFilter(){
+  const dingoEl=document.getElementById('facDingo');
+  if(dingoEl) dingoEl.value='';
+  document.getElementById('facWorker').value='';
+  document.getElementById('facProd').value='';
+  buildFacturaSelects();
+  renderFactura();
+}
+
+function getFacturaItems(){
+  const wFilter=document.getElementById('facWorker')?.value||'';
+  const pFilter=document.getElementById('facProd')?.value||'';
+  const fromS=document.getElementById('facFrom')?.value||'';
+  const toS=document.getElementById('facTo')?.value||'';
+  const items=[];
+  const wList=wFilter?workers.filter(w=>w.id===wFilter):workers.filter(w=>!w.baja);
+  wList.forEach(w=>{
+    const wd=calData[w.id]||{};
+    Object.entries(wd).forEach(([dsStr,d])=>{
+      if(!d.fac) return;
+      if(fromS&&dsStr<fromS) return;
+      if(toS&&dsStr>toS) return;
+      if(pFilter&&d.prod!==pFilter) return;
+      // Filtro DINGO
+      const dingoFilter=document.getElementById('facDingo')?.value||'';
+      const rfKeys=Object.keys((rfData[w.id]||{})[dsStr]||{}).filter(k=>k!=='__dingo__');
+      const hasRF=rfKeys.length>0;
+      const isDingo=!!((rfData[w.id]||{})[dsStr]||{}).__dingo__;
+      if(dingoFilter==='con_rf'&&!hasRF) return;
+      if(dingoFilter==='dingo_ok'&&(!hasRF||!isDingo)) return;
+      if(dingoFilter==='dingo_pte'&&(!hasRF||isDingo)) return;
+      if(dingoFilter==='sin_rf'&&hasRF) return;
+      const ocup=effectiveOcup(w.id,dsStr);
+      const turno=effectiveTurno(w.id,dsStr);
+      const hours=effectiveHours(w.id,dsStr);
+      // Conceptos según tipo de trabajador y marcas del día
+      const conceptos=[];
+      // JND (Jornada) — siempre presente, es la base de cualquier día facturable
+      conceptos.push({k:'JND',label:'Jornada',col:'#8888aa'});
+      // Pluses y extras — se acumulan sobre la jornada
+      if(d.je) conceptos.push({k:'JE',label:'Jornada Extra',col:'#26c9b0'});
+      if(d.ft) conceptos.push({k:'FT',label:'Festivo Trabajado',col:'#ff8c42'});
+      if(d.fs) conceptos.push({k:'FS',label:'Festivo Especial',col:'#ff4d6a'});
+      if(d.pc){
+        // Factor PC: 1 si horas ≤ 8, proporcional si > 8
+        let pcFactor=1;
+        if(hours && hours.in && hours.out){
+          const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+          if(netH>8) pcFactor=Math.round((netH/8)*100)/100;
+        }
+        const pcLabel=pcFactor>1?pcFactor.toFixed(2)+' PC':'PC';
+        conceptos.push({k:pcLabel,label:'Plus Coordinación',col:'#9b6dff',pcFactor});
+      }
+      // PWE: manual O automático si es fin de semana trabajado
+      const _dowFac=localDay(dsStr);
+      const _autoFacWE=(_dowFac>=5)&&ocup&&!AUSENCIAS.has(ocup)&&!FDI_ALTA.has(ocup);
+      if((d.pwe||_autoFacWE)&&!conceptos.find(c=>c.k==='PWE'))
+        conceptos.push({k:'PWE',label:'Plus Fin Semana',col:'#4f7cff'});
+      if(d.hmt) conceptos.push({k:'HMT',label:'Herramienta',col:'#ffd166'});
+      // TK: manual O desde semana tipo
+      const _tkDow=localDay(dsStr);
+      const _tkAuto=!!(w?.weekType?.[_tkDow]?.tk)&&!AUSENCIAS.has(effectiveOcup(w.id,dsStr));
+      // Añadir TK solo una vez (evitar duplicado de d.tk + _tkAuto)
+      if((d.tk||_tkAuto)&&!conceptos.find(c=>c.k==='TK'))
+        conceptos.push({k:'TK',label:'Tickets',col:'#2dca7e'});
+      // Calcular horas extra automáticas
+      let hexAuto = 0;
+      if(hours && hours.in && hours.out){
+        const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+        const baseH=contractBase(w.id, dsStr);
+        hexAuto=Math.max(0, Math.round((netH-baseH)*10)/10);
+      }
+      const hexFinal = d.hex!==undefined&&d.hex!==null ? d.hex : hexAuto;
+      if(hexFinal > 0) conceptos.push({k:hexFinal+'h HXTRA',label:'Horas Extra',col:'#ff6a6a',hex:hexFinal});
+      // RF: conceptos marcados para refacturar
+      const rf=(rfData[w.id]||{})[dsStr]||{};
+      const dingo=!!(rfData[w.id]&&rfData[w.id][dsStr]&&rfData[w.id][dsStr].__dingo__);
+      items.push({
+        w, dsStr, ocup, turno, hours,
+        mot:d.mot||'', prod:d.prod||'',
+        lc:d.lc||'', conceptos, rf, dingo,
+        hmed:d.hmed||0, hlh:d.hlh||0,
+      });
+    });
+  });
+  // Sort by date then worker
+  items.sort((a,b)=>a.dsStr.localeCompare(b.dsStr)||a.w.name.localeCompare(b.w.name));
+  return items;
+}
+
+function updateFacField(wId,dsStr,field,value){
+  if(!calData[wId]) calData[wId]={};
+  if(!calData[wId][dsStr]) calData[wId][dsStr]={};
+  if(value) calData[wId][dsStr][field]=value;
+  else delete calData[wId][dsStr][field];
+  if(!Object.keys(calData[wId][dsStr]).length) delete calData[wId][dsStr];
+  syncSave();
+}
+
+function toggleDingo(wId, dsStr){
+  if(!rfData[wId]) rfData[wId]={};
+  if(!rfData[wId][dsStr]) rfData[wId][dsStr]={};
+  const estaOn=!!rfData[wId][dsStr].__dingo__;
+  if(!estaOn){
+    if(!confirm('¿Confirmas que esta línea ya está refacturada en DINGO?')) return;
+  } else {
+    if(!confirm('¿Desmarcar esta línea de DINGO? Quedará como pendiente.')) return;
+  }
+  rfData[wId][dsStr].__dingo__=!estaOn;
+  syncSave();
+  renderFactura();
+}
+
+function toggleRF(wId, dsStr, conceptKey){
+  if(!rfData[wId]) rfData[wId]={};
+  if(!rfData[wId][dsStr]) rfData[wId][dsStr]={};
+  rfData[wId][dsStr][conceptKey]=!rfData[wId][dsStr][conceptKey];
+  if(!rfData[wId][dsStr][conceptKey]) delete rfData[wId][dsStr][conceptKey];
+  syncSave();
+  renderFactura();
+}
+
+function renderFactura(){
+  const items=getFacturaItems();
+  const wrap=document.getElementById('facturaContent');
+  if(!wrap) return;
+  if(items.length===0){
+    wrap.innerHTML='<div class="fac-empty">No hay días marcados para facturar en el período seleccionado.<br><br>Abre el modal de un día y activa 💶 FAC para incluirlo.</div>';
+    return;
+  }
+  const MOT_LABELS={NP:'Nec. Producción',ST:'Sustitución',SB:'Sust. por Baja'};
+  const DAYS_ES=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  let html='';
+  const byMonth={};
+  items.forEach(item=>{
+    const m=item.dsStr.slice(0,7);
+    if(!byMonth[m]) byMonth[m]=[];
+    byMonth[m].push(item);
+  });
+  let totalItems=0;
+  Object.entries(byMonth).forEach(([monthKey,mitems])=>{
+    const [y,m]=monthKey.split('-');
+    html+=`<div class="fac-group">${MONTHS[parseInt(m)-1]} ${y} — ${mitems.length} ítem${mitems.length!==1?'s':''}</div>`;
+    html+=`<table class="fac-table"><thead><tr>
+      <th class="col-fecha">FECHA</th>
+      <th class="col-worker">TRABAJADOR</th>
+      <th class="col-ocup">OCUP.</th>
+      <th class="col-turno">TURNO</th>
+      <th class="col-horario">HORARIO</th>
+      <th class="col-concepto">CONCEPTO <span style="font-size:7px;color:var(--text3);font-weight:400">▸ click = RF</span></th>
+      <th class="col-rf" style="color:#ffd166">CONCEPTO RF</th>
+      <th class="col-dingo" style="color:#2dca7e">DINGO</th>
+      <th class="col-mot">MOTIVO</th>
+      <th class="col-prod">PROD.</th>
+      <th class="col-lc">L/C</th>
+    </tr></thead><tbody>`;
+    mitems.forEach(item=>{
+      const d=new Date(...item.dsStr.split('-').map((x,i)=>i===1?x-1:+x));
+      const dateLabel=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${DAYS_ES[d.getDay()]}`;
+      const hoursLabel=item.hours?`${item.hours.in}–${item.hours.out}`:'–';
+      const extraInfo=[];
+      if(item.hmed>0) extraInfo.push(`<span style="color:#ff4d6a;font-size:9px">${item.hmed}h🏥</span>`);
+      if(item.hlh>0) extraInfo.push(`<span style="color:#ffcc4d;font-size:9px">${item.hlh}hL</span>`);
+      const rf=item.rf||{};
+      // Badges clickables — activados tienen clase rf-on
+      const conceptBadges=item.conceptos.map(c=>{
+        const isOn=!!rf[c.k];
+        return `<span class="fac-badge${isOn?' rf-on':''}"
+          style="background:${c.col}${isOn?'55':'22'};color:${c.col};border:1px solid ${c.col}${isOn?'':'44'}"
+          onclick="toggleRF('${item.w.id}','${item.dsStr}','${c.k}')"
+          title="Click para añadir/quitar de RF">${c.k}</span>`;
+      }).join('');
+      // Columna RF: solo los marcados
+      const rfBadges=item.conceptos.filter(c=>rf[c.k]).map(c=>
+        `<span class="fac-badge" style="background:${c.col}44;color:${c.col};border:1px solid ${c.col}">${c.k}</span>`
+      ).join('');
+      // Color de fila según estado RF/DINGO
+      const rfKeysR=Object.keys(item.rf||{}).filter(k=>k!=='__dingo__');
+      const hasRFrow=rfKeysR.length>0;
+      const rowBg=hasRFrow&&item.dingo?'background:rgba(45,202,126,.06)':'';
+      html+=`<tr style="${rowBg}">
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">${dateLabel}</td>
+        <td><div style="display:flex;align-items:center;gap:5px">
+          <div style="width:7px;height:7px;border-radius:2px;background:${item.w.color};flex-shrink:0"></div>
+          <span style="font-size:11px">${item.w.name.split(' ').slice(0,2).join(' ')}</span>
+        </div></td>
+        <td><span style="background:${(OCUP_COLORS[item.ocup]||'#999')}22;color:${OCUP_COLORS[item.ocup]||'#999'};
+          border-radius:3px;padding:2px 6px;font-size:10px;font-weight:700">${item.ocup}</span></td>
+        <td style="font-weight:700;font-size:12px">${item.turno||'–'}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:10px">${hoursLabel}${extraInfo.length?' '+extraInfo.join(' '):''}</td>
+        <td class="fac-concepto-cell">${conceptBadges}</td>
+        <td class="fac-rf-cell" style="min-width:80px">${rfBadges||'<span style="color:var(--text3);font-size:10px;opacity:.4">–</span>'}</td>
+        <td class="col-dingo">
+          ${rfBadges
+            ? `<div class="dingo-btn${item.dingo?' on':''}"
+                onclick="toggleDingo('${item.w.id}','${item.dsStr}')"
+                title="${item.dingo?'Refacturado en Dingo ✓':'Pendiente de refacturar en Dingo'}">
+                ${item.dingo?'✓ OK':'—'}
+               </div>`
+            : '<span style="color:#222233;font-size:9px">–</span>'}
+        </td>
+        <td>
+          <select class="fac-select" onchange="updateFacField('${item.w.id}','${item.dsStr}','mot',this.value)">
+            <option value="">–</option>
+            <option value="NP" ${item.mot==='NP'?'selected':''}>NP — Nec. Producción</option>
+            <option value="ST" ${item.mot==='ST'?'selected':''}>ST — Sustitución</option>
+            <option value="SB" ${item.mot==='SB'?'selected':''}>SB — Sust. por Baja</option>
+          </select>
+        </td>
+        <td>
+          <select class="fac-select" onchange="updateFacField('${item.w.id}','${item.dsStr}','prod',this.value)"
+            style="color:${item.prod==='L6'?'#26c9b0':item.prod==='A3'?'#ff8c42':'var(--text2)'}">
+            <option value="">–</option>
+            <option value="L6" ${item.prod==='L6'?'selected':''} style="color:#26c9b0">L6</option>
+            <option value="A3" ${item.prod==='A3'?'selected':''} style="color:#ff8c42">A3</option>
+          </select>
+        </td>
+        <td>
+          <select class="fac-select" onchange="updateFacField('${item.w.id}','${item.dsStr}','lc',this.value)"
+            style="font-weight:700;color:${item.lc==='L'?'#ffd166':item.lc==='C'?'#2dca7e':'var(--text2)'}">
+            <option value="">–</option>
+            <option value="L" ${item.lc==='L'?'selected':''} style="color:#ffd166">L — Librar</option>
+            <option value="C" ${item.lc==='C'?'selected':''} style="color:#2dca7e">C — Cobrar</option>
+          </select>
+        </td>
+      </tr>`;
+      totalItems++;
+    });
+    html+='</tbody></table>';
+  });
+  const byWorker={};
+  items.forEach(item=>{
+    if(!byWorker[item.w.id]) byWorker[item.w.id]={name:item.w.name.split(' ').slice(0,2).join(' '),count:0,color:item.w.color};
+    byWorker[item.w.id].count++;
+  });
+  html+=`<div class="fac-total">
+    <div><span>Total ítems: </span><b>${totalItems}</b></div>
+    ${Object.values(byWorker).map(wb=>`
+      <div style="display:flex;align-items:center;gap:5px">
+        <div style="width:8px;height:8px;border-radius:2px;background:${wb.color}"></div>
+        <span>${wb.name}: </span><b>${wb.count}</b>
+      </div>`).join('')}
+  </div>`;
+  wrap.innerHTML=html;
+}
+
+function exportFacturaPDF(){
+  const orig=document.title;
+  const from=document.getElementById('facFrom')?.value||'';
+  const to=document.getElementById('facTo')?.value||'';
+  document.title=`Facturacion_${from}_${to}`;
+  // Temporarily show only facturaContent
+  const body=document.body;
+  const prev=body.innerHTML;
+  const printDiv=document.createElement('div');
+  printDiv.id='printArea';
+  printDiv.innerHTML=document.getElementById('facturaContent').innerHTML;
+  // Add print styles
+  const style=document.createElement('style');
+  style.textContent='@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;top:0;left:0;width:100%;background:white;color:black;padding:16px;font-family:Arial,sans-serif;font-size:10px}.fac-table th,.fac-table td{border:1px solid #ddd;padding:5px 8px}.fac-table th{background:#eee}.fac-badge{border:1px solid #ccc;padding:1px 4px;border-radius:2px;font-size:8px}.fac-group{padding:8px;font-weight:700;margin:8px 0 2px;border-left:3px solid #555}.fac-total{padding:8px;border-top:2px solid #555;display:flex;gap:16px;flex-wrap:wrap}}';
+  document.head.appendChild(style);
+  document.body.appendChild(printDiv);
+  window.print();
+  document.head.removeChild(style);
+  document.body.removeChild(printDiv);
+  document.title=orig;
+}
+
+function exportFacturaCSV(){
+  const items=getFacturaItems();
+  if(!items.length){alert('No hay items para exportar');return;}
+  const SEP=';';
+  const MOT={NP:'Nec. Produccion',ST:'Sustitucion',SB:'Sust. por Baja'};
+  const DAYS_ES2=['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
+  const headers=['Fecha','Dia','Trabajador','Codigo','Ocupacion','Turno',
+    'Entrada','Salida','Conceptos','Concepto RF','Dingo','Motivo','Produccion','L/C',
+    'H.Medico','H.Libres'];
+  function esc(v){
+    var s=String(v);
+    if(s.indexOf(SEP)>=0||s.indexOf('"')>=0) s='"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  const lines=['\ufeff'+headers.map(esc).join(SEP)];
+  var lastMonth='';
+  items.forEach(function(item){
+    var m=item.dsStr.slice(0,7);
+    if(m!==lastMonth){
+      var parts=m.split('-');
+      lines.push('');
+      lines.push(esc('=== '+MONTHS[parseInt(parts[1])-1].toUpperCase()+' '+parts[0]+' ==='));
+      lastMonth=m;
+    }
+    var d2=new Date(parseInt(item.dsStr.slice(0,4)),parseInt(item.dsStr.slice(5,7))-1,parseInt(item.dsStr.slice(8,10)));
+    var fecha=String(d2.getDate()).padStart(2,'0')+'/'+String(d2.getMonth()+1).padStart(2,'0')+'/'+d2.getFullYear();
+    var rf=item.rf||{};
+    var conceptosStr=item.conceptos.map(function(c){return c.k;}).join(' | ');
+    var rfStr=item.conceptos.filter(function(c){return rf[c.k];}).map(function(c){return c.k;}).join(' | ');
+    var cols=[
+      fecha, DAYS_ES2[d2.getDay()],
+      item.w.name, item.w.id,
+      item.ocup, item.turno||'',
+      item.hours?item.hours.in:'', item.hours?item.hours.out:'',
+      conceptosStr, rfStr,
+      item.mot?MOT[item.mot]||item.mot:'',
+      item.prod||'', item.lc||'',
+      String(item.hmed||0).replace('.',','),
+      String(item.hlh||0).replace('.',','),
+    ];
+    lines.push(cols.map(esc).join(SEP));
+  });
+  var csv=lines.join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  var from=document.getElementById('facFrom')&&document.getElementById('facFrom').value||'';
+  var to=document.getElementById('facTo')&&document.getElementById('facTo').value||'';
+  a.download='Facturacion_'+from+'_'+to+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// INIT
+function resetPruebas(){
+  if(!confirm('¿Seguro? Se borrarán todos los días marcados en el calendario.\nSe conservan la semana tipo de cada trabajador y las horas iniciales.')) return;
+  calData={};
+  workers.forEach(w=>{ calData[w.id]={}; });
+  syncSave();
+  renderAll();
+  alert('Datos de prueba eliminados. Semana tipo y bolsas iniciales conservadas.');
+}
+
+function getBolsaYear(wId){
+  const w=workers.find(x=>x.id===wId);
+  const isFDI=w&&w.contract==='FDI';
+  if(!bolsas[wId]) bolsas[wId]=isFDI?{vacIni:0,ldIni:0,lhIni:0}:{vacIni:168,ldIni:64,lhIni:0};
+  const b=bolsas[wId];
+  if(selYear===2026) return b;
+  // 2027: se recalcula siempre desde el saldo final de 2026 (editable a mano con y2027ov)
+  const prevYear=selYear;
+  selYear=2026;
+  let b26;
+  try{ b26=calcBolsas(wId); }
+  finally{
+    selYear=prevYear;
+  }
+  const k=isFDI?8:1; // FDI lleva VAC/LD en días → pasar a horas
+  const r1=x=>Math.round(x*10)/10;
+  const carry={
+    vac:r1(b26.vacS*k),
+    ld: r1(b26.ldS*k),
+    lh: r1(b26.lhS),
+  };
+  const auto={
+    vacIni: isFDI?0:168,
+    ldIni:  isFDI?0:64,
+    lhIni:  r1(carry.vac+carry.ld+carry.lh),
+  };
+  const ov=b.y2027ov||{};
+  return {
+    vacIni: ov.vacIni!==undefined?ov.vacIni:auto.vacIni,
+    ldIni:  ov.ldIni!==undefined?ov.ldIni:auto.ldIni,
+    lhIni:  ov.lhIni!==undefined?ov.lhIni:auto.lhIni,
+    carry,
+    lhOverridden: ov.lhIni!==undefined,
+  };
+}
+
+function setYear(y){
+  selYear=y;
+  document.getElementById('yr2026').style.cssText=y===2026?'cursor:pointer;background:var(--accent);color:#fff':'cursor:pointer';
+  document.getElementById('yr2027').style.cssText=y===2027?'cursor:pointer;background:var(--accent);color:#fff':'cursor:pointer';
+  weekStart=monday(new Date(y,0,1));
+  const av=document.querySelector('.view.active');
+  if(av&&av.id==='view-export'){ buildExportSelects(); if(expTab==='individual') renderExport(); else renderTeamExport(); }
+  else if(av&&av.id==='view-factura'){ buildFacturaSelects(); if(typeof renderFactura==='function') renderFactura(); }
+  else renderAll();
+}
+
+window.addEventListener('beforeunload',function(e){ if(pendingChanges){ e.preventDefault(); e.returnValue=''; } });
+
+// Wait for DOM and Supabase SDK to be ready
+window.addEventListener('load', function(){
+  try {
+    initSupabase();
+  } catch(e) {
+    console.error('Supabase init failed:', e);
+    return; // loginOverlay stays visible
+  }
+  if(!supaClient) return; // loginOverlay stays visible
+  supaClient.auth.getSession().then(function(res){
+    if(res&&res.data&&res.data.session&&res.data.session.user){
+      currentUser=res.data.session.user;
+      initApp();
+    }
+    // else: loginOverlay stays visible - user must log in
+  }).catch(function(e){
+    console.error('getSession error:', e);
+    // loginOverlay stays visible
+  });
+});
+</script>
+</div><!-- /mainApp -->
+</body>
+</html>
