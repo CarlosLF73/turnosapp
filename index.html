@@ -6,7 +6,9 @@
 <title>TURNOSAPP</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230f1117%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%234f7cff%22%20stroke-width%3D%223%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234f7cff%22%3ET%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230d0d12%22/%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%233a63e8%22%20stroke-width%3D%222%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22800%22%20fill%3D%22%234f7cff%22%20text-anchor%3D%22middle%22%3ETA%3C/text%3E%0A%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -343,6 +345,11 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
   .pt { page-break-inside: auto; }
   .pt tr { page-break-inside: avoid; }
 }
+.dc-ausente{height:auto!important;min-height:20px!important;padding:4px 6px!important;
+  display:flex;align-items:center;justify-content:center;opacity:.6}
+.dc-ausente .dc-ocup{font-size:9px;opacity:1;margin:0}
+.dc-ausente .dc-turno,.dc-ausente .dc-h{display:none}
+#rfReviewOverlay{z-index:10000}
 </style>
 </head>
 <body>
@@ -487,6 +494,9 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
           <button class="btn" onclick="clearFacturaFilter()">Limpiar</button>
           <button class="btn btn-accent" onclick="exportFacturaPDF()">&#x1F5A8; PDF</button>
           <button class="btn" style="background:#1d6a35;border-color:#2d8a45;color:#4ade80" onclick="exportFacturaCSV()">&#x1F4CA; CSV</button>
+          <span style="width:1px;height:22px;background:var(--border);margin:0 2px"></span>
+          <button class="btn" style="background:#5a1d6a;border-color:#8a2dab;color:#e09bff" onclick="exportMARTA()">&#x1F4D7; MARTA</button>
+          <button class="btn" style="background:#333;border-color:#555;color:#ddd" onclick="openRfReview()" title="Detecta etiquetas RF de PC/HXTRA desactualizadas tras cambios de horario">&#x1F50D; Revisar RF</button>
         </div>
       </div>
       <div style="flex:1;overflow-y:auto;padding:20px;min-height:0" id="facturaWrap">
@@ -742,6 +752,26 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
 </div>
 </div>
 
+<!-- ═══ MODAL REVISAR RF (limpieza de etiquetas PC/HXTRA obsoletas) ═══ -->
+<div class="overlay" id="rfReviewOverlay" onclick="if(event.target===this)closeRfReview()">
+  <div class="modal" style="width:880px">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">🔍 Revisar etiquetas RF (PC / HXTRA)</div>
+        <div class="modal-sub" style="color:var(--text2);font-family:inherit;font-weight:400;font-size:11px">
+          Detecta marcas de Concepto RF cuya etiqueta quedó desactualizada tras cambios de horario, turno o contrato.
+        </div>
+      </div>
+      <button class="modal-x" onclick="closeRfReview()">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto" id="rfReviewBody"></div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="closeRfReview()">Cerrar</button>
+      <button class="btn btn-accent" id="rfReviewApplyBtn" onclick="applyRfReview()" style="display:none">Corregir</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ════════════════════════════════════════════════════════
 // SUPABASE
@@ -814,19 +844,36 @@ function syncSave(){
   clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){ _doSyncSave(); }, 600);
 }
+function showSyncErrorToast(){
+  let t=document.getElementById('syncErrorToast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='syncErrorToast';
+    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);'+
+      'background:#ff4d6a;color:#fff;font-weight:700;font-size:13px;padding:12px 24px;'+
+      'border-radius:10px;z-index:20000;box-shadow:0 4px 20px rgba(0,0,0,.5);'+
+      'display:flex;align-items:center;gap:10px;cursor:pointer';
+    t.innerHTML='⚠ Error al guardar en la nube. Los datos están en local. <span style="text-decoration:underline">Reintentar</span>';
+    t.onclick=()=>{ t.remove(); syncSave(); };
+    document.body.appendChild(t);
+    // Auto-desaparece tras 15s si no se toca
+    setTimeout(()=>{ if(t.parentNode) t.remove(); }, 15000);
+  }
+}
 let dbCalKeys=new Set(), dbRfKeys=new Set(); // filas que esta sesión cargó/guardó en Supabase
-async function _doSyncSave(){
+async function _doSyncSave(isRetry){
   if(!supaClient||!currentUser){ pendingChanges=false; showSyncStatus('saved'); return; }
   try{
-    await supaClient.from('workers').upsert({id:'main',data:workers});
-    await supaClient.from('bolsas').upsert({worker_id:'main',data:bolsas});
+    const _chk=r=>{ if(r&&r.error) throw r.error; return r; };
+    _chk(await supaClient.from('workers').upsert({id:'main',data:workers}));
+    _chk(await supaClient.from('bolsas').upsert({worker_id:'main',data:bolsas}));
     const calEntries=[];
     Object.entries(calData).forEach(([wId,days])=>{
       Object.entries(days).forEach(([ds,d])=>{
         if(Object.keys(d).length>0) calEntries.push({worker_id:wId,ds,data:d});
       });
     });
-    if(calEntries.length>0) await supaClient.from('cal_data').upsert(calEntries,{onConflict:'worker_id,ds'});
+    if(calEntries.length>0) _chk(await supaClient.from('cal_data').upsert(calEntries,{onConflict:'worker_id,ds'}));
     // Borrados: días que esta sesión tenía en Supabase y ya no existen o están vacíos
     {
       const cur=new Set(calEntries.map(x=>x.worker_id+'|'+x.ds));
@@ -842,7 +889,7 @@ async function _doSyncSave(){
     const rfEntries=Object.entries(rfData).flatMap(([wId,days])=>
       Object.entries(days).map(([ds,d])=>({worker_id:wId,ds,data:d}))
     ).filter(x=>Object.keys(x.data).length>0);
-    if(rfEntries.length>0) await supaClient.from('rf_data').upsert(rfEntries,{onConflict:'worker_id,ds'});
+    if(rfEntries.length>0) _chk(await supaClient.from('rf_data').upsert(rfEntries,{onConflict:'worker_id,ds'}));
     {
       const cur=new Set(rfEntries.map(x=>x.worker_id+'|'+x.ds));
       const keep=new Set(cur);
@@ -857,12 +904,22 @@ async function _doSyncSave(){
     save();
     pendingChanges=false;
     showSyncStatus('saved');
+    const _t=document.getElementById('syncErrorToast'); if(_t) _t.remove();
   }catch(e){
     console.error('Sync error:',e);
     save();
-    showSyncStatus('error');
+    if(!isRetry){
+      // Primer fallo: reintento automático tras 3 segundos
+      console.warn('Reintentando syncSave en 3s...');
+      setTimeout(()=>_doSyncSave(true), 3000);
+    } else {
+      // Segundo fallo seguido: aviso visible en pantalla
+      showSyncStatus('error');
+      showSyncErrorToast();
+    }
   }
 }
+
 
 // Supabase devuelve como máximo 1000 filas por consulta: se pide por páginas hasta traerlo todo
 async function fetchAllRows(table){
@@ -1505,7 +1562,7 @@ function renderTeam(){
       const hlW=!isAus&&!libre&&tdW.hlh>0;
       h+=`<td style="border:1px solid var(--border);padding:3px" onclick="openModal('${w.id}','${dsStr}')">
         <div class="day-cell" style="position:relative">
-          <div class="dc-inner ${libre&&!isAus?'dc-libre':''}"
+          <div class="dc-inner ${libre&&!isAus?'dc-libre':''} ${isAus?'dc-ausente':''}"
             style="${isAus?`background:${bg}18;border:1px solid ${bg}44`:(libre?'':'background:'+bg+'18;border:1px solid '+bg+'44')}">
             <div class="dc-ocup" style="color:${libre?'var(--text3)':bg}">${isAus?ocup:libre?'':ocup}</div>
             <div class="dc-turno" style="color:${libre?'var(--text3)':bg}">${isAus?'AUSENCIA':libre?'':turno||'–'}</div>
@@ -2237,11 +2294,13 @@ function saveDay(){
   Object.keys(e).forEach(k=>{if(!e[k])delete e[k]});
   if(Object.keys(e).length) calData[mCtx.wId][dsStr]=e;
   else delete calData[mCtx.wId][dsStr];
+  migratePcRfLabel(mCtx.wId, dsStr);
   syncSave(); closeModal(); renderAll();
 }
 function clearDay(){
   if(!mCtx) return;
   if(calData[mCtx.wId]) delete calData[mCtx.wId][mCtx.ds];
+  if(rfData[mCtx.wId]) delete rfData[mCtx.wId][mCtx.ds];
   syncSave(); closeModal(); renderAll();
 }
 
@@ -2684,7 +2743,7 @@ function getFacturaItems(){
       if(pFilter&&d.prod!==pFilter) return;
       // Filtro DINGO
       const dingoFilter=document.getElementById('facDingo')?.value||'';
-      const rfKeys=Object.keys((rfData[w.id]||{})[dsStr]||{}).filter(k=>k!=='__dingo__');
+      const rfKeys=Object.keys((rfData[w.id]||{})[dsStr]||{}).filter(k=>k!=='__dingo__'&&k!=='__nomina__');
       const hasRF=rfKeys.length>0;
       const isDingo=!!((rfData[w.id]||{})[dsStr]||{}).__dingo__;
       if(dingoFilter==='con_rf'&&!hasRF) return;
@@ -2736,10 +2795,11 @@ function getFacturaItems(){
       // RF: conceptos marcados para refacturar
       const rf=(rfData[w.id]||{})[dsStr]||{};
       const dingo=!!(rfData[w.id]&&rfData[w.id][dsStr]&&rfData[w.id][dsStr].__dingo__);
+      const nomina=!!(rfData[w.id]&&rfData[w.id][dsStr]&&rfData[w.id][dsStr].__nomina__);
       items.push({
         w, dsStr, ocup, turno, hours,
         mot:d.mot||'', prod:d.prod||'',
-        lc:d.lc||'', conceptos, rf, dingo,
+        lc:d.lc||'', conceptos, rf, dingo, nomina,
         hmed:d.hmed||0, hlh:d.hlh||0,
       });
     });
@@ -2756,6 +2816,76 @@ function updateFacField(wId,dsStr,field,value){
   else delete calData[wId][dsStr][field];
   if(!Object.keys(calData[wId][dsStr]).length) delete calData[wId][dsStr];
   syncSave();
+}
+
+// Si el día tiene PC y/o HXTRA marcados como Concepto RF, y la etiqueta vigente
+// (recalculada con las horas/contrato actuales) ya no coincide con la que se
+// guardó cuando se marcó el RF, migramos esa marca a la etiqueta nueva. Así el
+// dato de RF nunca queda "huérfano" tras cambiar horarios, turnos, contrato, etc.
+// Cubre PC ("1.25 PC") y HXTRA ("2h HXTRA"), las dos únicas etiquetas RF cuyo
+// texto incluye un valor numérico que puede variar con el tiempo.
+function migratePcRfLabel(wId, dsStr){
+  const d=getDayData(wId,dsStr);
+  const rfDay=(rfData[wId]||{})[dsStr];
+  if(!rfDay) return;
+
+  // --- PC ---
+  const rfKeys1=Object.keys(rfDay).filter(k=>k!=='__dingo__'&&k!=='__nomina__'&&rfDay[k]);
+  const pcRfKeys=rfKeys1.filter(k=>k==='PC'||k.endsWith(' PC'));
+  if(pcRfKeys.length){
+    if(!d.pc){
+      pcRfKeys.forEach(k=>delete rfDay[k]);
+    } else {
+      const hours=effectiveHours(wId,dsStr);
+      let currentFactor=1;
+      if(hours && hours.in && hours.out){
+        const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+        if(netH>8) currentFactor=Math.round((netH/8)*100)/100;
+      }
+      const currentLabel=currentFactor>1?currentFactor.toFixed(2)+' PC':'PC';
+      if(!(pcRfKeys.length===1 && pcRfKeys[0]===currentLabel)){
+        pcRfKeys.forEach(k=>delete rfDay[k]);
+        rfDay[currentLabel]=true;
+      }
+    }
+  }
+
+  // --- HXTRA ---
+  const rfKeys2=Object.keys(rfDay).filter(k=>k!=='__dingo__'&&k!=='__nomina__'&&rfDay[k]);
+  const hexRfKeys=rfKeys2.filter(k=>k.endsWith('h HXTRA'));
+  if(hexRfKeys.length){
+    const hours=effectiveHours(wId,dsStr);
+    let hexAuto=0;
+    if(hours && hours.in && hours.out){
+      const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+      const baseH=contractBase(wId,dsStr);
+      hexAuto=Math.max(0,Math.round((netH-baseH)*10)/10);
+    }
+    const hexFinal = d.hex!==undefined&&d.hex!==null ? d.hex : hexAuto;
+    if(!(hexFinal>0)){
+      hexRfKeys.forEach(k=>delete rfDay[k]);
+    } else {
+      const currentLabel=hexFinal+'h HXTRA';
+      if(!(hexRfKeys.length===1 && hexRfKeys[0]===currentLabel)){
+        hexRfKeys.forEach(k=>delete rfDay[k]);
+        rfDay[currentLabel]=true;
+      }
+    }
+  }
+}
+
+function toggleNomina(wId, dsStr){
+  if(!rfData[wId]) rfData[wId]={};
+  if(!rfData[wId][dsStr]) rfData[wId][dsStr]={};
+  const estaOn=!!rfData[wId][dsStr].__nomina__;
+  if(!estaOn){
+    if(!confirm('¿Confirmas que esta línea ya se ha enviado en la exportación MARTA a Nómina?')) return;
+  } else {
+    if(!confirm('¿Desmarcar esta línea de NÓMINA? Quedará como pendiente de enviar.')) return;
+  }
+  rfData[wId][dsStr].__nomina__=!estaOn;
+  syncSave();
+  renderFactura();
 }
 
 function toggleDingo(wId, dsStr){
@@ -2811,6 +2941,7 @@ function renderFactura(){
       <th class="col-concepto">CONCEPTO <span style="font-size:7px;color:var(--text3);font-weight:400">▸ click = RF</span></th>
       <th class="col-rf" style="color:#ffd166">CONCEPTO RF</th>
       <th class="col-dingo" style="color:#2dca7e">DINGO</th>
+      <th class="col-dingo" style="color:#a78bfa">NÓMINA</th>
       <th class="col-mot">MOTIVO</th>
       <th class="col-prod">PROD.</th>
       <th class="col-lc">L/C</th>
@@ -2836,7 +2967,7 @@ function renderFactura(){
         `<span class="fac-badge" style="background:${c.col}44;color:${c.col};border:1px solid ${c.col}">${c.k}</span>`
       ).join('');
       // Color de fila según estado RF/DINGO
-      const rfKeysR=Object.keys(item.rf||{}).filter(k=>k!=='__dingo__');
+      const rfKeysR=Object.keys(item.rf||{}).filter(k=>k!=='__dingo__'&&k!=='__nomina__');
       const hasRFrow=rfKeysR.length>0;
       const rowBg=hasRFrow&&item.dingo?'background:rgba(45,202,126,.06)':'';
       html+=`<tr style="${rowBg}">
@@ -2857,6 +2988,15 @@ function renderFactura(){
                 onclick="toggleDingo('${item.w.id}','${item.dsStr}')"
                 title="${item.dingo?'Refacturado en Dingo ✓':'Pendiente de refacturar en Dingo'}">
                 ${item.dingo?'✓ OK':'—'}
+               </div>`
+            : '<span style="color:#222233;font-size:9px">–</span>'}
+        </td>
+        <td class="col-dingo">
+          ${rfBadges
+            ? `<div class="dingo-btn${item.nomina?' on':''}" style="${item.nomina?'background:rgba(167,139,250,.15);border-color:#a78bfa;color:#a78bfa':''}"
+                onclick="toggleNomina('${item.w.id}','${item.dsStr}')"
+                title="${item.nomina?'Enviado a Nómina (MARTA) ✓':'Pendiente de enviar a Nómina'}">
+                ${item.nomina?'✓ OK':'—'}
                </div>`
             : '<span style="color:#222233;font-size:9px">–</span>'}
         </td>
@@ -2979,6 +3119,244 @@ function exportFacturaCSV(){
   a.download='Facturacion_'+from+'_'+to+'.csv';
   a.click();
   URL.revokeObjectURL(url);
+}
+
+// EXPORTACIÓN MARTA — PC y HMT marcados como Concepto RF
+// ════════════════════════════════════════════════════════
+const MARTA_PC_RATE  = 14.32; // €/PC
+const MARTA_HMT_RATE = 100;   // €/HMT
+
+function getMartaData(){
+  const fromS=document.getElementById('facFrom')?.value||'';
+  const toS=document.getElementById('facTo')?.value||'';
+  const totals={}; // wId -> {name, pc, hmt}
+  const detail=[]; // {wId, wName, dsStr, concepto, factor, importe}
+  workers.filter(w=>!w.baja).forEach(w=>{
+    const wd=calData[w.id]||{};
+    Object.entries(wd).forEach(([dsStr,d])=>{
+      if(!d.fac) return; // RF solo existe sobre días marcados Facturables
+      if(fromS&&dsStr<fromS) return;
+      if(toS&&dsStr>toS) return;
+      const rf=(rfData[w.id]||{})[dsStr]||{};
+      if(rf.__nomina__) return; // ya enviado a Nómina en una exportación MARTA anterior
+      const rfKeys=Object.keys(rf).filter(k=>k!=='__dingo__'&&k!=='__nomina__'&&rf[k]);
+      if(!rfKeys.length) return;
+      const hmtIsRF = rfKeys.includes('HMT');
+      // Claves de PC marcadas en RF para este día (puede haber más de una si quedó
+      // una etiqueta antigua sin limpiar tras un cambio de horario)
+      const pcRfKeys = rfKeys.filter(k=>k==='PC'||k.endsWith(' PC'));
+      let pcFactor=0;
+      if(pcRfKeys.length && d.pc){
+        // Recalculamos el factor PC actual del día (igual que getFacturaItems())
+        // para usar la etiqueta vigente y descartar residuos obsoletos.
+        const hours=effectiveHours(w.id,dsStr);
+        let currentFactor=1;
+        if(hours && hours.in && hours.out){
+          const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+          if(netH>8) currentFactor=Math.round((netH/8)*100)/100;
+        }
+        const currentLabel=currentFactor>1?currentFactor.toFixed(2)+' PC':'PC';
+        if(pcRfKeys.includes(currentLabel)){
+          pcFactor=currentFactor;
+          if(pcRfKeys.length>1){
+            console.warn('MARTA: día',dsStr,'de',w.name,'tiene etiquetas PC residuales en RF:',pcRfKeys,'— se usó la vigente:',currentLabel);
+          }
+        } else {
+          console.warn('MARTA: día',dsStr,'de',w.name,'— ninguna etiqueta PC en RF',pcRfKeys,'coincide con el factor actual',currentLabel,'. Revisar manualmente.');
+          const k=pcRfKeys[0];
+          const m=k.match(/^([\d.,]+)\s*PC$/);
+          pcFactor = m ? parseFloat(m[1].replace(',','.')) : 1;
+        }
+      }
+      if(!pcFactor && !hmtIsRF) return;
+      if(!totals[w.id]) totals[w.id]={name:w.name, pc:0, hmt:0};
+      if(pcFactor){
+        totals[w.id].pc += pcFactor;
+        detail.push({wId:w.id, wName:w.name, dsStr, concepto:'PC', factor:pcFactor, importe:Math.round(pcFactor*MARTA_PC_RATE*100)/100});
+      }
+      if(hmtIsRF){
+        totals[w.id].hmt += 1;
+        detail.push({wId:w.id, wName:w.name, dsStr, concepto:'HMT', factor:1, importe:MARTA_HMT_RATE});
+      }
+    });
+  });
+  detail.sort((a,b)=>a.dsStr.localeCompare(b.dsStr)||a.wName.localeCompare(b.wName));
+  return {totals, detail};
+}
+
+function exportMARTA(){
+  const {totals, detail}=getMartaData();
+  const pcRows=Object.values(totals).filter(t=>t.pc>0).sort((a,b)=>a.name.localeCompare(b.name));
+  const hmtRows=Object.values(totals).filter(t=>t.hmt>0).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!pcRows.length && !hmtRows.length){
+    alert('No hay líneas con PC y/o HMT marcadas como Concepto RF en el período seleccionado (o todas ya estaban marcadas como enviadas a Nómina).');
+    return;
+  }
+  const from=document.getElementById('facFrom')?.value||'';
+  const to=document.getElementById('facTo')?.value||'';
+  const fromLabel=from?from.split('-').reverse().join('/'):'(sin definir)';
+  const toLabel=to?to.split('-').reverse().join('/'):'(sin definir)';
+
+  // ── HOJA 1: resumen por trabajador ──
+  const aoa=[];
+  aoa.push(['PERÍODO', `${fromLabel}  –  ${toLabel}`]);
+  aoa.push([]);
+  aoa.push(['PLUS COORDINACIÓN']);
+  aoa.push(['Trabajador','Total €']);
+  let pcTotalGeneral=0;
+  pcRows.forEach(t=>{
+    const importe=Math.round(t.pc*MARTA_PC_RATE*100)/100;
+    pcTotalGeneral+=importe;
+    aoa.push([t.name, importe]);
+  });
+  aoa.push(['TOTAL GENERAL', Math.round(pcTotalGeneral*100)/100]);
+  aoa.push([]);
+  aoa.push([]);
+  aoa.push(['PLUS HERRAMIENTA']);
+  aoa.push(['Trabajador','Total €']);
+  let hmtTotalGeneral=0;
+  hmtRows.forEach(t=>{
+    const importe=Math.round(t.hmt*MARTA_HMT_RATE*100)/100;
+    hmtTotalGeneral+=importe;
+    aoa.push([t.name, importe]);
+  });
+  aoa.push(['TOTAL GENERAL', Math.round(hmtTotalGeneral*100)/100]);
+
+  const ws1=XLSX.utils.aoa_to_sheet(aoa);
+  ws1['!cols']=[{wch:28},{wch:12}];
+
+  // ── HOJA 2: desglose día a día por trabajador ──
+  const aoa2=[];
+  aoa2.push(['Fecha','Trabajador','Concepto','Factor/Cantidad','Importe (€)']);
+  detail.forEach(it=>{
+    const dLabel=it.dsStr.split('-').reverse().join('/');
+    aoa2.push([dLabel, it.wName, it.concepto, it.factor, it.importe]);
+  });
+  aoa2.push([]);
+  aoa2.push(['', '', '', 'TOTAL', Math.round((pcTotalGeneral+hmtTotalGeneral)*100)/100]);
+  const ws2=XLSX.utils.aoa_to_sheet(aoa2);
+  ws2['!cols']=[{wch:12},{wch:28},{wch:10},{wch:14},{wch:12}];
+
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws1,'Resumen MARTA');
+  XLSX.utils.book_append_sheet(wb,ws2,'Desglose');
+  XLSX.writeFile(wb,`MARTA_${from}_${to}.xlsx`);
+
+  // Marcamos automáticamente como enviadas a Nómina todas las líneas exportadas,
+  // para que la próxima exportación MARTA no las vuelva a incluir.
+  detail.forEach(it=>{
+    if(!rfData[it.wId]) rfData[it.wId]={};
+    if(!rfData[it.wId][it.dsStr]) rfData[it.wId][it.dsStr]={};
+    rfData[it.wId][it.dsStr].__nomina__=true;
+  });
+  syncSave();
+  renderFactura();
+}
+
+// ════════════════════════════════════════════════════════
+// LIMPIEZA MASIVA DE ETIQUETAS RF OBSOLETAS (PC / HXTRA)
+// Solo detecta y muestra; no modifica nada hasta confirmación explícita.
+// Las líneas con Dingo marcado se excluyen siempre (no se tocan).
+// ════════════════════════════════════════════════════════
+function detectStaleRfLabels(){
+  const issues=[]; // {wId, wName, dsStr, type:'PC'|'HXTRA', oldKeys:[], newLabel, dingo}
+  workers.filter(w=>!w.baja).forEach(w=>{
+    const wd=calData[w.id]||{};
+    Object.keys(wd).forEach(dsStr=>{
+      const d=wd[dsStr];
+      const rfDay=(rfData[w.id]||{})[dsStr];
+      if(!rfDay) return;
+      const dingo=!!rfDay.__dingo__;
+      const rfKeys=Object.keys(rfDay).filter(k=>k!=='__dingo__'&&k!=='__nomina__'&&rfDay[k]);
+
+      // --- PC ---
+      const pcRfKeys=rfKeys.filter(k=>k==='PC'||k.endsWith(' PC'));
+      if(pcRfKeys.length){
+        let currentLabel=null;
+        if(d.pc){
+          const hours=effectiveHours(w.id,dsStr);
+          let currentFactor=1;
+          if(hours && hours.in && hours.out){
+            const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+            if(netH>8) currentFactor=Math.round((netH/8)*100)/100;
+          }
+          currentLabel=currentFactor>1?currentFactor.toFixed(2)+' PC':'PC';
+        }
+        const isStale = !currentLabel ? true : !(pcRfKeys.length===1 && pcRfKeys[0]===currentLabel);
+        if(isStale){
+          issues.push({wId:w.id, wName:w.name, dsStr, type:'PC', oldKeys:pcRfKeys.slice(), newLabel:currentLabel, dingo});
+        }
+      }
+
+      // --- HXTRA ---
+      const hexRfKeys=rfKeys.filter(k=>k.endsWith('h HXTRA'));
+      if(hexRfKeys.length){
+        const hours=effectiveHours(w.id,dsStr);
+        let hexAuto=0;
+        if(hours && hours.in && hours.out){
+          const netH=(t2min(hours.out)-t2min(hours.in)-(hours.brk||0))/60;
+          const baseH=contractBase(w.id,dsStr);
+          hexAuto=Math.max(0,Math.round((netH-baseH)*10)/10);
+        }
+        const hexFinal = d.hex!==undefined&&d.hex!==null ? d.hex : hexAuto;
+        const currentLabel = hexFinal>0 ? hexFinal+'h HXTRA' : null;
+        const isStale = !currentLabel ? true : !(hexRfKeys.length===1 && hexRfKeys[0]===currentLabel);
+        if(isStale){
+          issues.push({wId:w.id, wName:w.name, dsStr, type:'HXTRA', oldKeys:hexRfKeys.slice(), newLabel:currentLabel, dingo});
+        }
+      }
+    });
+  });
+  issues.sort((a,b)=>a.wName.localeCompare(b.wName)||a.dsStr.localeCompare(b.dsStr));
+  return issues;
+}
+
+let _rfReviewIssues=[];
+function openRfReview(){
+  const all=detectStaleRfLabels();
+  const dingoCount=all.filter(i=>i.dingo).length;
+  _rfReviewIssues=all.filter(i=>!i.dingo); // excluimos Dingo OK de la acción, pero las listamos aparte
+  const wrap=document.getElementById('rfReviewBody');
+  if(!all.length){
+    wrap.innerHTML='<p style="padding:16px;color:var(--text2)">No se han encontrado etiquetas RF obsoletas de PC ni HXTRA. Todo está al día. ✅</p>';
+  } else {
+    let html='<table class="fac-table" style="width:100%"><thead><tr>'+
+      '<th>FECHA</th><th>TRABAJADOR</th><th>TIPO</th><th>ETIQUETA(S) ACTUAL EN RF</th><th>SE CAMBIARÁ A</th><th>DINGO</th>'+
+      '</tr></thead><tbody>';
+    all.forEach(i=>{
+      const newLabelTxt = i.newLabel ? i.newLabel : '<span style="color:var(--text3)">(se elimina, ya no aplica)</span>';
+      const dingoTxt = i.dingo ? '<span style="color:#2dca7e">✓ OK — excluida, no se tocará</span>' : '<span style="color:var(--text3)">pendiente</span>';
+      const rowStyle = i.dingo ? 'opacity:.55' : '';
+      html+=`<tr style="${rowStyle}"><td>${i.dsStr}</td><td>${i.wName}</td><td>${i.type}</td>`+
+        `<td>${i.oldKeys.join(' | ')}</td><td>${newLabelTxt}</td><td>${dingoTxt}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    const note = dingoCount
+      ? `<p style="padding:8px 0;color:var(--text2);font-size:12px">${dingoCount} línea(s) con Dingo marcado se han excluido y no se modificarán.</p>`
+      : '';
+    wrap.innerHTML=note+html;
+  }
+  const applyBtn=document.getElementById('rfReviewApplyBtn');
+  applyBtn.style.display=_rfReviewIssues.length?'inline-block':'none';
+  applyBtn.textContent=`Corregir ${_rfReviewIssues.length} línea(s)`;
+  document.getElementById('rfReviewOverlay').classList.add('open');
+}
+function closeRfReview(){
+  document.getElementById('rfReviewOverlay').classList.remove('open');
+}
+function applyRfReview(){
+  if(!_rfReviewIssues.length) return;
+  if(!confirm(`Se van a corregir ${_rfReviewIssues.length} línea(s) de etiquetas RF obsoletas (PC/HXTRA). Las líneas con Dingo marcado no se tocarán. ¿Continuar?`)) return;
+  _rfReviewIssues.forEach(issue=>{
+    const rfDay=(rfData[issue.wId]||{})[issue.dsStr];
+    if(!rfDay) return;
+    issue.oldKeys.forEach(k=>delete rfDay[k]);
+    if(issue.newLabel) rfDay[issue.newLabel]=true;
+  });
+  syncSave();
+  closeRfReview();
+  renderFactura();
+  alert('Limpieza aplicada correctamente.');
 }
 
 // INIT
