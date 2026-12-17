@@ -317,6 +317,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
   border-radius:0 0 6px 6px;flex-wrap:wrap;align-items:center;margin-top:0}
 .fac-total span{color:var(--text2);font-weight:400}
 .fac-total b{color:var(--yellow)}
+.fac-date-cell{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);cursor:pointer;border-radius:4px}
+.fac-date-cell:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .fac-empty{padding:40px;text-align:center;color:var(--text3);font-size:14px}
 .fac-select{background:transparent;border:none;color:var(--text);font-size:11px;
   font-family:'Syne',sans-serif;cursor:pointer;width:100%;outline:none;
@@ -2698,6 +2700,7 @@ function renderAll(){
   if(!av) return;
   if(av.id==='view-team') renderTeam();
   if(av.id==='view-worker') renderWorker();
+  if(av.id==='view-factura') renderFactura();
 }
 
 // ════════════════════════════════════════════════════════
@@ -2971,7 +2974,7 @@ function renderFactura(){
       const hasRFrow=rfKeysR.length>0;
       const rowBg=hasRFrow&&item.dingo?'background:rgba(45,202,126,.06)':'';
       html+=`<tr style="${rowBg}">
-        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">${dateLabel}</td>
+        <td class="fac-date-cell" onclick="openModal('${item.w.id}','${item.dsStr}')" title="Abrir la jornada de ${item.w.name} este día">${dateLabel}</td>
         <td><div style="display:flex;align-items:center;gap:5px">
           <div style="width:7px;height:7px;border-radius:2px;background:${item.w.color};flex-shrink:0"></div>
           <span style="font-size:11px">${item.w.name.split(' ').slice(0,2).join(' ')}</span>
