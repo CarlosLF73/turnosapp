@@ -4,24 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TURNOSAPP</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230f1117%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%234f7cff%22%20stroke-width%3D%223%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234f7cff%22%3ET%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23100c14%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%23b8e835%22%20stroke-width%3D%223%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2246%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2240%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%23b8e835%22%3ET%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230d0d12%22/%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%233a63e8%22%20stroke-width%3D%222%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22800%22%20fill%3D%22%234f7cff%22%20text-anchor%3D%22middle%22%3ETA%3C/text%3E%0A%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23100c14%22/%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%23a3d11f%22%20stroke-width%3D%222%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22800%22%20fill%3D%22%23b8e835%22%20text-anchor%3D%22middle%22%3ETA%3C/text%3E%0A%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#0d0d12; --surface:#14141b; --surface2:#1a1a24; --surface3:#20202d;
-  --border:#252535; --border2:#30304a;
-  --text:#eaeaf5; --text2:#7878a0; --text3:#44445a;
-  --accent:#4f7cff; --accent2:#3a63e8;
+  --bg:#100c14; --surface:#18131e; --surface2:#1f1927; --surface3:#272030;
+  --border:#2e2638; --border2:#3d3249;
+  --text:#f0ecf5; --text2:#8c82a3; --text3:#4f4662;
+  --accent:#b8e835; --accent2:#a3d11f; --on-accent:#17111d;
   --green:#2dca7e; --red:#ff4d6a; --yellow:#ffcc4d; --orange:#ff8c42;
   --purple:#9b6dff; --teal:#26c9b0; --pink:#ff6eb4;
   --col-JEF:#4f7cff; --col-EXP:#9b6dff; --col-CL6:#2dca7e; --col-CA3:#ff8c42;
   --col-EXT:#26c9b0; --col-CTOT:#ff6eb4;
   --col-HM:#ff4d6a; --col-LD:#ffcc4d; --col-LH:#ffb347;
-  --col-VAC:#3ecf60; --col-PER:#ffd166; --col-BJ:#ff3333; --col-LIBRE:#1a1a24;
+  --col-VAC:#3ecf60; --col-PER:#ffd166; --col-BJ:#ff3333; --col-LIBRE:#1f1927;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow:hidden}
@@ -36,7 +36,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
 .nav-tab{padding:5px 13px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;
   transition:all .15s;color:var(--text2);border:none;background:none;letter-spacing:.3px}
 .nav-tab:hover{background:var(--surface2);color:var(--text)}
-.nav-tab.active{background:var(--accent);color:#fff}
+.nav-tab.active{background:var(--accent);color:var(--on-accent)}
 .spacer{flex:1}
 .badge{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);
   border:1px solid var(--border2);border-radius:5px;padding:3px 9px}
@@ -77,7 +77,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
   border:1px solid var(--border2);background:var(--surface2);color:var(--text);
   transition:all .15s;font-family:'Syne',sans-serif}
 .btn:hover{background:var(--surface3)}
-.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 .btn-accent:hover{background:var(--accent2)}
 .btn-green{background:#2dca7e22;border-color:#2dca7e44;color:var(--green)}
 .btn-red{background:#ff4d6a22;border-color:#ff4d6a44;color:var(--red)}
@@ -124,7 +124,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
 .seg-ctrl{display:flex;border:1px solid var(--border2);border-radius:6px;overflow:hidden}
 .seg-opt{padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;
   transition:all .15s;color:var(--text2);background:none;border:none;font-family:'Syne',sans-serif}
-.seg-opt.on{background:var(--accent);color:#fff}
+.seg-opt.on{background:var(--accent);color:var(--on-accent)}
 
 .week-type-grid{display:grid;grid-template-columns:80px repeat(7,1fr);gap:3px;font-size:11px}
 .wtg-header{text-align:center;font-size:9px;font-weight:700;letter-spacing:.5px;
@@ -240,7 +240,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
 .mk{padding:6px 0;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;
   border:1px solid var(--border2);background:var(--surface2);color:var(--text2);
   text-align:center;transition:all .12s}
-.mk.on{border-color:var(--accent);background:rgba(79,124,255,.15);color:var(--accent)}
+.mk.on{border-color:var(--accent);background:rgba(184,232,53,.15);color:var(--accent)}
 .mk-fac-btn{padding:8px 0;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;
   border:2px dashed #554400;background:var(--surface2);color:#887700;
   text-align:center;transition:all .15s;grid-column:span 4;margin-top:4px;letter-spacing:.5px}
@@ -354,22 +354,22 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
 </head>
 <body>
 <!-- LOGIN -->
-<div id="loginOverlay" style="position:fixed;inset:0;background:#0d0d12;z-index:9999;
+<div id="loginOverlay" style="position:fixed;inset:0;background:#100c14;z-index:9999;
   display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px">
-  <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-1px">TURNOS<span style="color:#4f7cff">APP</span></div>
-  <div style="background:#14141b;border:1px solid #252535;border-radius:12px;
+  <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-1px">TURNOS<span style="color:#b8e835">APP</span></div>
+  <div style="background:#18131e;border:1px solid #2e2638;border-radius:12px;
     padding:28px 32px;width:340px;display:flex;flex-direction:column;gap:12px">
     <div style="font-size:13px;font-weight:700;color:#8888a8;text-align:center;margin-bottom:4px">Acceder</div>
     <input id="loginEmail" type="email" placeholder="Email"
-      style="background:#1a1a24;border:1px solid #252535;border-radius:6px;
+      style="background:#1f1927;border:1px solid #2e2638;border-radius:6px;
         color:#eaeaf5;padding:9px 12px;font-size:13px;outline:none;font-family:'Syne',sans-serif"
       onkeydown="if(event.key==='Enter')doLogin()">
     <input id="loginPass" type="password" placeholder="Contraseña"
-      style="background:#1a1a24;border:1px solid #252535;border-radius:6px;
+      style="background:#1f1927;border:1px solid #2e2638;border-radius:6px;
         color:#eaeaf5;padding:9px 12px;font-size:13px;outline:none;font-family:'Syne',sans-serif"
       onkeydown="if(event.key==='Enter')doLogin()">
     <button onclick="doLogin()"
-      style="background:#4f7cff;border:none;border-radius:6px;color:#fff;
+      style="background:#b8e835;border:none;border-radius:6px;color:#17111d;
         padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif">
       Entrar
     </button>
@@ -388,7 +388,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
   </div>
   <div class="spacer"></div>
   <div style="display:flex;gap:2px">
-    <div id="yr2026" class="badge" onclick="setYear(2026)" style="cursor:pointer;background:var(--accent);color:#fff">2026</div>
+    <div id="yr2026" class="badge" onclick="setYear(2026)" style="cursor:pointer;background:var(--accent);color:var(--on-accent)">2026</div>
     <div id="yr2027" class="badge" onclick="setYear(2027)" style="cursor:pointer">2027</div>
   </div>
   <div id="syncIndicator" style="font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;color:var(--text3);transition:color 1s,background 1s">✓ Guardado</div>
@@ -439,7 +439,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
       <div class="view-header">
         <div class="view-title">Exportar Planning</div>
         <div style="display:flex;gap:4px;margin-left:20px">
-          <button class="btn" id="expTab-individual" onclick="switchExpTab('individual')" style="background:var(--accent);color:#fff;border-color:var(--accent)">👤 Individual</button>
+          <button class="btn" id="expTab-individual" onclick="switchExpTab('individual')" style="background:var(--accent);color:var(--on-accent);border-color:var(--accent)">👤 Individual</button>
           <button class="btn" id="expTab-team" onclick="switchExpTab('team')">👥 Vista Equipo</button>
         </div>
       </div>
@@ -623,8 +623,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',
     <button class="modal-x" onclick="closeModal()">✕</button>
   </div>
   <div class="modal-body">
-    <div id="mWeekTypeNote" style="display:none;background:rgba(79,124,255,.12);
-      border:1px solid rgba(79,124,255,.3);border-radius:6px;padding:7px 10px;
+    <div id="mWeekTypeNote" style="display:none;background:rgba(184,232,53,.10);
+      border:1px solid rgba(184,232,53,.3);border-radius:6px;padding:7px 10px;
       font-size:10px;color:#8899ff;margin-bottom:4px">
       📋 Mostrando valores de semana tipo. Guarda para fijar cambios en este día.
     </div>
@@ -2312,8 +2312,8 @@ function switchExpTab(tab){
   expTab=tab;
   document.getElementById('expCtrl-individual').style.display=tab==='individual'?'flex':'none';
   document.getElementById('expCtrl-team').style.display=tab==='team'?'flex':'none';
-  document.getElementById('expTab-individual').style.cssText=tab==='individual'?'background:var(--accent);color:#fff;border-color:var(--accent)':'';
-  document.getElementById('expTab-team').style.cssText=tab==='team'?'background:var(--accent);color:#fff;border-color:var(--accent)':'';
+  document.getElementById('expTab-individual').style.cssText=tab==='individual'?'background:var(--accent);color:var(--on-accent);border-color:var(--accent)':'';
+  document.getElementById('expTab-team').style.cssText=tab==='team'?'background:var(--accent);color:var(--on-accent);border-color:var(--accent)':'';
   if(tab==='individual') renderExport();
   else renderTeamExport();
 }
@@ -3407,8 +3407,8 @@ function getBolsaYear(wId){
 
 function setYear(y){
   selYear=y;
-  document.getElementById('yr2026').style.cssText=y===2026?'cursor:pointer;background:var(--accent);color:#fff':'cursor:pointer';
-  document.getElementById('yr2027').style.cssText=y===2027?'cursor:pointer;background:var(--accent);color:#fff':'cursor:pointer';
+  document.getElementById('yr2026').style.cssText=y===2026?'cursor:pointer;background:var(--accent);color:var(--on-accent)':'cursor:pointer';
+  document.getElementById('yr2027').style.cssText=y===2027?'cursor:pointer;background:var(--accent);color:var(--on-accent)':'cursor:pointer';
   weekStart=monday(new Date(y,0,1));
   const av=document.querySelector('.view.active');
   if(av&&av.id==='view-export'){ buildExportSelects(); if(expTab==='individual') renderExport(); else renderTeamExport(); }
