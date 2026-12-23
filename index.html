@@ -1012,6 +1012,7 @@ const FESTIVOS_ESP_BY_YEAR = {
   2026: new Set(['2026-01-01','2026-01-06','2026-12-25']),
   2027: new Set(['2027-01-01','2027-01-06','2027-12-25']),
 };
+const YEARS = Object.keys(FESTIVOS_BY_YEAR).map(Number);
 let selYear = 2026;
 // Festivos de TODOS los años a la vez: una misma fecha es igual vista desde 2026 o desde 2027
 const FESTIVOS = new Set(Object.values(FESTIVOS_BY_YEAR).flatMap(s=>[...s]));
@@ -2190,7 +2191,7 @@ function openModal(wId,dsStr){
 
   document.getElementById('mTitle').textContent=w.name;
   document.getElementById('mSub').textContent=
-    `${DAYS_S[(localDay(mCtx.ds))]} ${date.getDate()} ${MONTHS[date.getMonth()]} ${selYear}${isFest?' · 🔴 '+FESTIVO_NAMES[dsStr]:''}${subExtra}`;
+    `${DAYS_S[(localDay(mCtx.ds))]} ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}${isFest?' · 🔴 '+FESTIVO_NAMES[dsStr]:''}${subExtra}`;
 
   // Si hay dato manual → usarlo; si no → mostrar el efectivo como placeholder/valor
   document.getElementById('mOcup').value   = d.ocup  || (effOcup!=='LIBRE'?effOcup:'');
@@ -2681,14 +2682,20 @@ function nav(v,btn){
 }
 function changeWeek(n){
   const newWs=addD(weekStart,n*7);
-  const yr=newWs.getFullYear();
-  // No permitir navegar fuera del año seleccionado
-  if(yr===selYear||(n>0&&newWs<=new Date(selYear,11,31))||(n<0&&newWs>=new Date(selYear,0,1))){
-    weekStart=newWs;
-  }
+  const yIni=newWs.getFullYear(), yFin=addD(newWs,6).getFullYear();
+  // Solo se frena al salir de los años que maneja la app
+  if(!YEARS.includes(yIni)&&!YEARS.includes(yFin)) return;
+  weekStart=newWs;
+  // Si la semana ya no tiene ningún día del año marcado, el año cambia con ella
+  if(selYear!==yIni&&selYear!==yFin) markYear(yIni);
   renderTeam();
 }
-function goToday(){weekStart=monday(new Date());renderTeam();}
+function goToday(){
+  const now=new Date();
+  weekStart=monday(now);
+  if(YEARS.includes(now.getFullYear())) markYear(now.getFullYear());
+  renderTeam();
+}
 function selWorker(id){
   selW=id; rangeStart=null; rangeEnd=null;
   renderSidebar();
@@ -3408,10 +3415,15 @@ function getBolsaYear(wId){
   };
 }
 
-function setYear(y){
+// Cambia el año seleccionado y su botón, sin mover la semana
+function markYear(y){
   selYear=y;
   document.getElementById('yr2026').style.cssText=y===2026?'cursor:pointer;background:var(--accent);color:var(--on-accent)':'cursor:pointer';
   document.getElementById('yr2027').style.cssText=y===2027?'cursor:pointer;background:var(--accent);color:var(--on-accent)':'cursor:pointer';
+}
+
+function setYear(y){
+  markYear(y);
   weekStart=monday(new Date(y,0,1));
   const av=document.querySelector('.view.active');
   if(av&&av.id==='view-export'){ buildExportSelects(); if(expTab==='individual') renderExport(); else renderTeamExport(); }
