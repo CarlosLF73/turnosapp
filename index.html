@@ -971,9 +971,10 @@ async function initApp(){
     if(ma) ma.style.display='grid';
     if(lb) lb.style.display='';
     await syncLoad();
-    weekStart=monday(new Date());
-    if(weekStart<new Date(selYear+'-01-01')||weekStart>new Date(selYear+'-12-31'))
-      weekStart=new Date(selYear+'-01-05');
+    // Abrir en la semana actual, con su año marcado
+    const now=new Date();
+    if(YEARS.includes(now.getFullYear())){ weekStart=monday(now); markYear(now.getFullYear()); }
+    else weekStart=monday(new Date(selYear,0,5));
     renderSidebar();
     renderTeam();
     renderLegend();
